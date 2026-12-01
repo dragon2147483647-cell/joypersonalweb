@@ -1,1174 +1,195 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Joy's Planet · Personal Homepage</title>
-<style>
-  /* ===== 调色板：粉色为主，但用奶油底 + 白色卡片 + 彩色涂鸦把画面打散 ===== */
-  :root{
-    --paper:#FFF7F2;        /* 奶油纸底 */
-    --pink:#F7C9D9;         /* 主粉 */
-    --pink-soft:#FCE3EC;
-    --pink-deep:#EA9FBB;
-    --ink:#2B2B2B;          /* 手绘黑线 */
-    --lilac:#B7A2D6;        /* 涂鸦紫 */
-    --sky:#9FC7E2;          /* 涂鸦蓝 */
-    --butter:#F6D77A;       /* 涂鸦黄 */
-    --mint:#A9D6BB;         /* 涂鸦绿 */
-    --hand-cn:"Xingkai SC","STXingkai","Kaiti SC","STKaiti","KaiTi",cursive;
-    --hand-en:"Comic Sans MS","Chalkboard SE","Marker Felt","Segoe Print",cursive;
-  }
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{
-    margin:0;min-height:100vh;color:var(--ink);
-    font-family:var(--hand-en);
-    background:var(--paper);
-    background-image:
-      radial-gradient(circle at 12% 18%,rgba(247,201,217,.35) 0 18%,transparent 18.5%),
-      radial-gradient(circle at 88% 82%,rgba(159,199,226,.22) 0 16%,transparent 16.5%),
-      radial-gradient(circle at 70% 8%,rgba(246,215,122,.18) 0 12%,transparent 12.5%);
-    overflow-x:hidden;
-  }
-  /* 纸张颗粒感 */
-  .grain{position:fixed;inset:0;z-index:50;pointer-events:none;opacity:.20;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");}
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Joy's Planet — AI product work, small experiments, and a curious point of view." />
+    <title>Joy's Planet — AI Product Manager</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23b5ed3f%22/><text x=%2232%22 y=%2245%22 text-anchor=%22middle%22 font-size=%2244%22 font-family=%22Arial%22 font-weight=%22900%22>J</text></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,900&family=Instrument+Serif:ital@0;1&family=Share+Tech+Mono&family=Shrikhand&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div id="stage" aria-hidden="false">
+      <div id="paper-background"></div>
+      <div id="work-wash"></div>
+      <div id="taste-wash"></div>
+      <canvas id="world"></canvas>
+      <div id="grain"></div>
 
-  button{font-family:inherit;color:inherit}
+      <header id="header">
+        <button class="brand nav-jump" data-scene="0" aria-label="Back to Joy's Planet">
+          <span class="brand-main">JOY'S</span>
+          <span class="brand-sub">Planet</span>
+        </button>
+        <nav class="top-nav" aria-label="Main navigation">
+          <button class="nav-jump" data-scene="2" data-nav="video">VIDEO</button>
+          <button class="nav-jump" data-scene="5" data-nav="self">SELF</button>
+          <button class="nav-jump" data-scene="6" data-nav="work">WORK</button>
+          <button class="nav-jump" data-scene="7" data-nav="play">PLAY</button>
+          <button class="nav-jump" data-scene="8" data-nav="contact">CONTACT</button>
+        </nav>
+      </header>
 
-  /* ===== 舞台 ===== */
-  .stage{position:relative;width:min(1440px,calc(100% - 48px));height:min(860px,94vh);min-height:660px;margin:0 auto;padding-top:8px}
+      <main id="scene-interface">
+        <section class="scene-ui" data-ui="0" aria-label="Joy's Planet">
+          <div id="door">
+            <div class="door-grid" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <div class="door-mark" aria-label="Joy's Planet">
+              <span>JOY'S</span>
+              <em>Planet</em>
+            </div>
+            <div class="scroll-invitation"><span class="mouse-icon"></span> SCROLL TO STEP INSIDE</div>
+          </div>
+        </section>
 
-  /* 两页共用一个连续背景流，避免衔接处出现硬边 */
-  .page-flow{position:relative;overflow:hidden;background:var(--paper);
-    background-image:
-      radial-gradient(ellipse 55% 22% at 2% 2%, rgba(247,201,217,.5) 0%, transparent 70%),
-      radial-gradient(ellipse 40% 16% at 99% 4%, rgba(247,201,217,.38) 0%, transparent 72%),
-      radial-gradient(ellipse 60% 14% at 50% 96%, rgba(247,201,217,.42) 0%, transparent 72%)}
-  .crayon-bg{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:visible}
+        <section class="scene-ui" data-ui="1" aria-label="AI products">
+          <h1 class="ai-title"><span>AI products.</span><em>Thoughtfully</em><b>made.</b></h1>
+          <div class="speech-bubble">WHY THIS?</div>
+          <div class="scene-note">CURIOSITY, CLARITY &amp; A HUMAN POINT OF VIEW.</div>
+        </section>
 
-  /* 手绘涂鸦星星 */
-  .doodle{position:absolute;z-index:1;pointer-events:none}
-  .doodle svg{display:block;width:100%;height:100%;overflow:visible}
-  .d1{width:44px;height:44px;left:41%;top:5%;transform:rotate(12deg)}
-  .d2{width:34px;height:34px;left:9%;top:22%;transform:rotate(-18deg)}
-  .d3{width:30px;height:30px;left:34%;bottom:12%;transform:rotate(24deg)}
-  .d4{width:52px;height:52px;right:30%;bottom:9%;transform:rotate(-8deg)}
-  .d5{width:26px;height:26px;right:6%;top:23%;transform:rotate(6deg)}
+        <section class="scene-ui" data-ui="2" aria-label="Video">
+          <div class="reel-sticker">VIDEO <span>2026</span><small>AI FILM · 16:9</small></div>
+          <button class="reel-frame" id="play-reel" aria-label="Play video">
+            <img id="reel-image" alt="Personal video placeholder" />
+            <span class="reel-meta top-left">JOY.EXE</span>
+            <span class="reel-meta top-right">A STUDY IN CURIOSITY</span>
+            <span class="reel-caption">MOVING<br /><b>IDEAS.</b></span>
+            <span class="play-button"><i></i></span>
+          </button>
+          <button class="explore-more nav-jump" data-scene="6">Explore more work <span>→</span></button>
+          <div class="reel-edition"><small>VIDEO</small><em>Selected clips &amp; experiments</em></div>
+        </section>
 
-  /* ===== 入口卡片（button 组件，暂不跳转） ===== */
-  .card{position:absolute;z-index:3;display:flex;flex-direction:column;align-items:flex-start;gap:10px;
-    padding:16px 18px 18px;background:#FFFEFC;border:3px solid var(--ink);
-    border-radius:255px 14px 225px 16px/16px 225px 16px 255px; /* 手绘不规则边 */
-    box-shadow:7px 8px 0 rgba(43,43,43,.14);cursor:pointer;text-align:left;
-    transform:translate(-50%,-50%);
-    transition:transform .18s ease,box-shadow .18s ease,background .18s ease;}
-  .card:hover,.card:focus-visible{transform:translate(-50%,-50%) scale(1.04);box-shadow:11px 13px 0 rgba(43,43,43,.20);background:#fff;outline:none}
-  .card:active{transform:translate(-50%,-50%) scale(.98);box-shadow:4px 5px 0 rgba(43,43,43,.18)}
-  .card .t{font-size:27px;line-height:1;font-weight:700;letter-spacing:.02em;position:relative;z-index:2}
-  .card .desc{font-family:var(--hand-en);font-size:15px;line-height:1.45;color:#4d3a43;max-width:100%;
-    position:relative;z-index:2;min-height:22px}
-  .card .art{width:100%;height:86px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-  .card .art svg{width:100%;height:100%;overflow:visible;flex:0 0 auto}
+        <section class="scene-ui" data-ui="3" aria-label="Keywords">
+          <div class="craft-labels" aria-label="My product approach">
+            <div class="craft-item craft-observe">
+              <button type="button" class="craft-word" aria-describedby="observe-tip">OBSERVE</button>
+              <span class="craft-tip" id="observe-tip" role="tooltip">Start with people, and notice the little things others overlook.</span>
+            </div>
+            <div class="craft-item craft-define">
+              <button type="button" class="craft-word" aria-describedby="define-tip">DEFINE</button>
+              <span class="craft-tip" id="define-tip" role="tooltip">Turn a fuzzy feeling into a clear question worth solving.</span>
+            </div>
+            <div class="craft-item craft-make">
+              <button type="button" class="craft-word" aria-describedby="make-tip">MAKE</button>
+              <span class="craft-tip" id="make-tip" role="tooltip">Give ideas a tangible form, then learn by building.</span>
+            </div>
+            <div class="craft-item craft-evaluate">
+              <button type="button" class="craft-word" aria-describedby="evaluate-tip">EVALUATE</button>
+              <span class="craft-tip" id="evaluate-tip" role="tooltip">Replace guesswork with thoughtful criteria, evidence, and experiments.</span>
+            </div>
+            <div class="craft-item craft-reflect">
+              <button type="button" class="craft-word" aria-describedby="reflect-tip">REFLECT</button>
+              <span class="craft-tip" id="reflect-tip" role="tooltip">Keep the lessons, rethink the assumptions, and make the next version better.</span>
+            </div>
+          </div>
+          <div class="keep-going"><span class="mouse-icon"></span><b>SCROLL TO KEEP GOING</b><small>or use ↓ · the menu jumps anywhere</small></div>
+        </section>
 
-  /* 众星拱月：11 点 / 9 点 / 1 点三个方位，统一以卡片中心对齐极坐标点 */
-  .card-cv{left:30%;top:20%;width:212px;transform:translate(-50%,-50%) rotate(-4deg)}
-  .card-cv:hover,.card-cv:focus-visible{transform:translate(-50%,-50%) scale(1.04) rotate(-2deg)}
-  .card-cv .t{color:#3f6f52}
+        <section class="scene-ui taste-ui" data-ui="4" aria-label="Taste">
+          <h2 class="taste-title"><em>All</em> DONE</h2>
+          <div class="taste-subtitle"><small>WITH</small><strong>Taste.</strong></div>
+          <div class="taste-instruction">GRAB THE SHAKER · SPRINKLE ANYWHERE ↓</div>
+          <button id="clear-salt">CLEAR SALT</button>
+        </section>
 
-  .card-dream{left:70%;top:20%;width:238px;transform:translate(-50%,-50%) rotate(4deg)}
-  .card-dream:hover,.card-dream:focus-visible{transform:translate(-50%,-50%) scale(1.04) rotate(2deg)}
-  .card-dream .art{height:84px}
-  .card-dream .t{color:#4a6f91}
-
-  .card-intern{left:12%;top:50%;width:216px;transform:translate(-50%,-50%) rotate(3deg)}
-  .card-intern:hover,.card-intern:focus-visible{transform:translate(-50%,-50%) scale(1.04) rotate(1deg)}
-  .card-intern .t{color:#7a5490}
-  .card-intern .art{height:88px}
-
-  /* ===== 中间：QQ人跟随动效 ===== */
-  .hero-center{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:330px;text-align:center}
-  .portrait{position:relative;width:100%;height:400px;border:4px solid var(--ink);border-radius:14px 260px 16px 250px/250px 16px 245px 14px;
-    background:#FDF0F4;overflow:hidden;box-shadow:10px 12px 0 rgba(43,43,43,.18);transform:rotate(1deg)}
-  /* 相框内的角色精灵：铺满相框，用背景定位切帧 */
-  .portrait .ip-sprite{position:absolute;inset:0;
-    background-image:url('./ip-motion-web/motion.webp');
-    background-size:500% 500%;
-    background-position:0% 0%;
-    background-repeat:no-repeat;
-    z-index:1;}
-  /* 兼容旧 CSS 画的底图（本页不需要） */
-  .portrait:before,.portrait:after{display:none}
-  .tape{position:absolute;z-index:3;top:-16px;left:50%;width:124px;height:30px;
-    background:rgba(246,215,122,.82);border:1.5px solid rgba(43,43,43,.35);
-    transform:translateX(-50%) rotate(-4deg)}
-
-  /* ===== 右侧手写欢迎语：手绘字母拼贴 ===== */
-  .welcome{position:absolute;z-index:3;left:84%;top:50%;width:460px;transform:translate(-50%,-50%) rotate(2deg)}
-  .welcome h1{margin:0;line-height:1}
-  .welcome .wrow{display:flex;flex-wrap:nowrap;gap:3px 4px;align-items:center;white-space:nowrap}
-  .welcome .lt{display:inline-block;font:clamp(22px,2.1vw,31px)/1 'Marker',var(--hand-en);color:#231a1a;
-    padding:1px 5px 4px;background:#fff;box-shadow:2px 3px 0 rgba(43,43,43,.2);position:relative}
-  .welcome .lt:nth-child(7n+1){background:#F7C9D9;transform:rotate(-6deg)}
-  .welcome .lt:nth-child(7n+2){background:#FFF6DF;transform:rotate(4deg)}
-  .welcome .lt:nth-child(7n+3){background:#fff;transform:rotate(-3deg)}
-  .welcome .lt:nth-child(7n+4){background:#FCE3EC;transform:rotate(6deg)}
-  .welcome .lt:nth-child(7n+5){background:#fff;transform:rotate(-4deg)}
-  .welcome .lt:nth-child(7n+6){background:#F7C9D9;transform:rotate(3deg)}
-  .welcome .lt:nth-child(7n+7){background:#FFF6DF;transform:rotate(-5deg)}
-  .welcome .lt.sp{background:transparent;box-shadow:none;width:10px}
-  .welcome .squiggle{margin:8px 0 2px;width:200px;height:18px}
-  .welcome   .ready{font-family:'Marker',var(--hand-en);font-size:20px;color:#7a5490}
-
-  /* ===== 底部小注脚 ===== */
-  .foot{position:absolute;z-index:2;left:50%;bottom:2%;transform:translateX(-50%);font-family:var(--hand-en);
-    font-size:12px;letter-spacing:.12em;color:#5a3946;white-space:nowrap;
-    background:rgba(255,247,242,.72);padding:3px 12px;border-radius:14px}
-  .scroll-hint{position:absolute;z-index:2;left:50%;bottom:5.5%;transform:translateX(-50%);font-family:var(--hand-en);
-    font-size:13px;letter-spacing:.1em;color:#6b4152;cursor:pointer;
-    background:rgba(255,247,242,.8);padding:4px 14px;border-radius:16px;animation:bob 1.8s ease-in-out infinite}
-  .scroll-hint:hover{color:var(--ink);background:rgba(255,247,242,.95)}
-  @keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,7px)}}
-
-  /* ===== 第二页：Internships（奶油底 + 粉色蜡笔笔触，和首页一致） ===== */
-  .internships{position:relative;overflow:hidden;padding:96px 0 110px;background:transparent}
-  .internships:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.14;z-index:1;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E")}
-  /* 涂鸦星星 */
-  .cstar{position:absolute;z-index:1;pointer-events:none;width:34px;height:34px}
-  .cstar.s1{left:6%;top:60%;transform:rotate(12deg)}
-  .cstar.s2{right:7%;top:14%;width:44px;height:44px;transform:rotate(-8deg)}
-  .cstar.s3{left:46%;bottom:9%;width:26px;height:26px;transform:rotate(20deg)}
-  .intern-wrap{position:relative;z-index:2;width:min(1240px,calc(100% - 56px));margin:auto}
-  .page-mark{display:inline-block;font-family:var(--hand-en);font-size:12px;letter-spacing:.22em;
-    border:2.5px solid var(--ink);border-radius:14px 10px 16px 9px;padding:5px 12px;transform:rotate(-2deg);background:rgba(255,255,255,.82);
-    filter:url(#crayonRough);box-shadow:3px 3px 0 rgba(43,43,43,.12)}
-  .intern-head{display:flex;align-items:flex-end;justify-content:space-between;margin:14px 0 40px;flex-wrap:wrap;gap:16px}
-  .intern-head h2{margin:0;font-family:var(--hand-en);font-size:clamp(54px,7vw,92px);font-weight:700;line-height:.95;letter-spacing:-.03em;
-    text-shadow:.7px .7px 0 rgba(43,43,43,.16)}
-  .intern-head .sub{font-family:var(--hand-en);font-size:15px;color:#7a5866;max-width:330px;line-height:1.5;transform:rotate(1.5deg)}
-  .intern-grid{display:grid;grid-template-columns:1.18fr .82fr;gap:52px;align-items:start}
-
-  /* 翻页卡片堆 */
-  .flip-deck{position:relative;height:560px;perspective:1600px}
-  .flip-card{position:absolute;left:50%;top:50%;width:min(100%,540px);background:#FFFEFC;border:4px solid var(--ink);
-    border-radius:250px 16px 240px 18px/18px 240px 16px 250px;box-shadow:12px 14px 0 rgba(43,43,43,.16);
-    padding:14px 14px 18px;transform-style:preserve-3d;will-change:transform,opacity;cursor:pointer;
-    transform:translate(-50%,-50%) translateY(-12px) rotate(-1.2deg);z-index:3}
-  .flip-card img{border-radius:5px;filter:saturate(1.05)}
-  /* 卡片纸面蜡笔颗粒（不套 filter，避免破坏 3D 翻转） */
-  .flip-card .paper-grain{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;opacity:.16;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")}
-  .flip-card.is-back{transform:translate(-50%,-50%) translateY(58px) rotate(1.5deg) scale(.94);z-index:2;opacity:.98}
-  .flip-card img{display:block;width:100%;height:auto;border:2px solid rgba(43,43,43,.35);border-radius:8px;background:#fff}
-  .flip-card .card-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 6px 10px}
-  .flip-card .co{font-family:var(--hand-en);font-weight:700;font-size:22px}
-  .flip-card.red .co{color:#4a6f91}
-  .flip-card.tencent .co{color:#7a5490}
-  .flip-card .view{font-family:var(--hand-en);font-size:12px;letter-spacing:.04em;border:2px solid var(--ink);
-    border-radius:20px;padding:5px 10px;background:var(--butter);cursor:pointer;white-space:nowrap;transition:transform .15s}
-  .flip-card .view:hover{transform:rotate(-3deg) scale(1.05)}
-  .flip-tools{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:2px;flex-wrap:wrap}
-  .flip-btn{font-family:var(--hand-en);font-size:16px;font-weight:700;border:3px solid var(--ink);border-radius:255px 14px 225px 16px/16px 225px 16px 255px;
-    background:#FFFEFC;padding:10px 20px;cursor:pointer;box-shadow:5px 6px 0 rgba(43,43,43,.18);transition:transform .15s,box-shadow .15s;
-    filter:url(#crayonRough)}
-  .flip-btn:hover{transform:translate(-2px,-2px);box-shadow:8px 9px 0 rgba(43,43,43,.2)}
-  .flip-btn:active{transform:translate(2px,2px);box-shadow:2px 3px 0 rgba(43,43,43,.2)}
-  .link-status{font-family:var(--hand-en);font-size:13px;color:#7a5866;min-height:18px;text-align:center}
-
-  /* 右侧文案 + 雷达 */
-  .info-panel{background:#FFFEFC;border:3px solid var(--ink);border-radius:225px 16px 255px 14px/16px 245px 14px 255px;
-    padding:24px 26px 26px;box-shadow:8px 9px 0 rgba(43,43,43,.14);filter:url(#crayonRough)}
-  .info-panel .job,.info-panel h3,.info-panel .identity,.info-panel .dates,.info-panel .sep{filter:none}
-  .info-panel .job{font-family:var(--hand-en);font-size:13px;letter-spacing:.06em;color:#8a6a76}
-  .info-panel h3{margin:6px 0 2px;font-family:var(--hand-en);font-size:30px;font-weight:700}
-  .info-panel .identity{font-family:var(--hand-cn);font-size:17px;color:#5a4650;margin-bottom:4px}
-  .info-panel .dates{font-family:var(--hand-en);font-size:14px;color:#7a5866}
-  .info-panel .sep{height:3px;background:var(--ink);border-radius:3px;margin:16px 0;transform:rotate(-.5deg)}
-  .radar-wrap{position:relative;width:100%;margin:4px auto 2px}
-  .radar{display:none;width:100%;height:auto;overflow:visible}
-  .radar.active{display:block}
-  .radar .grid{fill:none;stroke:#E7A9C0;stroke-width:1.5;stroke-dasharray:5 5}
-  .radar .grid.full{stroke:#C98BA6;stroke-width:2.4;stroke-dasharray:7 5;filter:url(#crayonRough)}
-  .radar .axis{stroke:#C98BA6;stroke-width:1.4}
-  .radar .shape{stroke:#E0789F;stroke-width:3.4;stroke-linejoin:round;fill:rgba(240,168,200,.34)}
-  .radar .dot{fill:#FFFEFC;stroke:#C0527F;stroke-width:2.6}
-  .radar .lbl{font-family:var(--hand-en);font-size:14px;fill:#4a3540;font-weight:700}
-  .radar .val{font-family:var(--hand-en);font-size:11px;fill:#8a6a76}
-  .info-foot{font-family:var(--hand-en);font-size:12px;color:#8a6a76;text-align:center;margin-top:6px;letter-spacing:.04em}
-
-  /* ===== 第三页：Rednote 项目导航 ===== */
-  .projects{position:relative;overflow:hidden;padding:80px 0 110px;background:transparent}
-  .projects:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.13;z-index:1;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E")}
-  .proj-wrap{position:relative;z-index:2;width:min(1320px,calc(100% - 56px));margin:auto}
-  .proj-head{margin:8px 0 40px}
-  .proj-head h2{font-family:var(--hand-en);font-size:clamp(50px,7vw,86px);margin:6px 0 4px;letter-spacing:-.03em;line-height:1}
-  .proj-head .sub{font:15px var(--hand-cn);color:#7a5866;transform:rotate(1deg)}
-  .proj-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;align-items:stretch}
-  .proj-card{position:relative;display:flex;flex-direction:column;background:#FFFEFC;border:4px solid var(--ink);
-    border-radius:240px 16px 230px 18px/18px 230px 16px 245px;box-shadow:10px 12px 0 rgba(43,43,43,.15);
-    padding:20px 18px 18px;cursor:pointer;text-align:left;min-height:520px;overflow:hidden;
-    transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s,background .28s;
-    opacity:0;transform:translateY(34px) rotate(var(--tilt,0deg))}
-  .proj-card.in{opacity:1;transform:translateY(0) rotate(var(--tilt,0deg))}
-  .proj-card:hover,.proj-card:focus-visible{transform:translateY(-9px) rotate(0deg) scale(1.02);
-    box-shadow:16px 20px 0 rgba(43,43,43,.2);background:#fff;outline:none;z-index:5}
-  .proj-card:active{transform:translateY(-3px) scale(.99)}
-  .proj-card:nth-child(1){--tilt:-2.5deg}
-  .proj-card:nth-child(2){--tilt:1.5deg}
-  .proj-card:nth-child(3){--tilt:-1.5deg}
-  .proj-card .num{position:absolute;right:14px;top:-16px;font:900 40px var(--hand-en);color:var(--pink-deep);
-    -webkit-text-stroke:2px var(--ink);background:#FFFEFC;border:3px solid var(--ink);border-radius:50%;
-    width:52px;height:52px;display:grid;place-items:center;transform:rotate(8deg)}
-  .proj-card h3{font-family:var(--hand-cn);font-size:24px;line-height:1.3;margin:6px 0 14px;min-height:64px;
-    display:flex;align-items:flex-start;gap:4px}
-  .proj-card h3 .br{color:var(--pink-deep);font-family:var(--hand-en)}
-  .proj-card .media{flex:1;display:flex;align-items:center;justify-content:center;background:#FFFBF8;
-    border:2px dashed rgba(43,43,43,.32);border-radius:10px;padding:10px;overflow:hidden}
-  .proj-card .media img,.proj-card .media svg{width:100%;height:100%;object-fit:contain;display:block}
-  .proj-card .go{margin-top:14px;font:700 13px var(--hand-en);letter-spacing:.06em;text-align:center;
-    border:2.5px solid var(--ink);border-radius:20px;padding:7px 10px;background:var(--butter);transform:rotate(-1deg)}
-  .proj-card:hover .go{background:var(--pink)}
-  /* 腾讯页：两张竖版配图卡片 */
-  .proj-grid.two{grid-template-columns:repeat(2,1fr)}
-  .tencent .proj-card{min-height:520px}
-  .tencent .media.tall{padding:8px;background:#fff;align-items:flex-start;justify-content:center;overflow:hidden}
-  .tencent .media.tall img{width:auto;height:100%;max-width:100%;object-fit:contain;object-position:top center}
-  /* ===== 第四页：Dreams / Goals 众星捧月 ===== */
-  .dreams{position:relative;overflow:hidden;padding:88px 0 120px;background:transparent}
-  .dreams:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.14;z-index:1;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E")}
-  .dreams-wrap{position:relative;z-index:2;width:min(1180px,calc(100% - 56px));margin:auto}
-  /* 马克笔 / 剪贴拼贴风字体 */
-  @font-face{font-family:'Marker';src:url('./fonts/permanent-marker.woff2') format('woff2');font-display:swap}
-  @font-face{font-family:'ZKOOL';src:url('./fonts/zcool-kuaile-116-400-normal.woff2') format('woff2');font-display:swap;unicode-range:U+2b,U+40,U+3000,U+300a-300b,U+4e16,U+4e66,U+4e70,U+4e91-4e92,U+4e94,U+4e9b,U+4ec0,U+4eca,U+4f01,U+4f17-4f18,U+4f46,U+4f4e,U+4f9b,U+4fee,U+503c,U+5065,U+50cf,U+513f,U+5148,U+518d,U+51c6,U+51e0,U+5217,U+529e-529f,U+5341,U+534f,U+5361,U+5386,U+53c2,U+53c8,U+53cc,U+53d7-53d8,U+53ea,U+5404,U+5411,U+5417,U+5427,U+5468,U+559c,U+5668,U+56e0,U+56e2,U+56ed,U+5740,U+57fa,U+58eb,U+5904,U+592a,U+59cb,U+5a31,U+5b58,U+5b9d,U+5bc6,U+5c71,U+5dde,U+5df1,U+5e08,U+5e26,U+5e2e,U+5e93,U+5e97,U+5eb7,U+5f15,U+5f20,U+5f3a,U+5f62,U+5f69,U+5f88,U+5f8b,U+5fc5,U+600e,U+620f,U+6218,U+623f,U+627e,U+628a,U+62a4,U+62db,U+62e9,U+6307,U+6362,U+636e,U+64ad,U+6539,U+653f,U+6548,U+6574,U+6613,U+6625,U+663e,U+666f,U+672a,U+6750,U+6784,U+6a21,U+6b3e,U+6b65,U+6bcf,U+6c11,U+6c5f,U+6df1,U+706b,U+7167,U+724c,U+738b,U+73a9,U+73af,U+7403,U+7537,U+754c,U+7559,U+767d,U+7740,U+786e,U+795e,U+798f,U+79f0,U+7aef,U+7b7e,U+7bb1,U+7ea2,U+7ea6,U+7ec4,U+7ec6,U+7ecd,U+7edc,U+7ef4,U+8003,U+80b2,U+81f3-81f4,U+822a,U+827a,U+82f1,U+83b7,U+8425,U+89c2,U+89c8,U+8ba9,U+8bb8,U+8bc6,U+8bd5,U+8be2,U+8be5,U+8bed,U+8c03,U+8d23,U+8d2d,U+8d34,U+8d70,U+8db3,U+8fbe,U+8fce,U+8fd1,U+8fde,U+9001,U+901f-9020,U+90a3,U+914d,U+91c7,U+94fe,U+9500,U+952e,U+9605,U+9645,U+9662,U+9664,U+9700,U+9752,U+975e,U+97f3,U+9879,U+9886,U+98df,U+9a6c,U+9a8c,U+9ed1,U+9f99}
-  @font-face{font-family:'ZKOOL';src:url('./fonts/zcool-kuaile-117-400-normal.woff2') format('woff2');font-display:swap;unicode-range:U+4e,U+201c-201d,U+3010-3011,U+4e07,U+4e1c,U+4e24,U+4e3e,U+4e48,U+4e50,U+4e5f,U+4e8b-4e8c,U+4ea4,U+4eab-4eac,U+4ecb,U+4ece,U+4ed6,U+4ee3,U+4ef6-4ef7,U+4efb,U+4f20,U+4f55,U+4f7f,U+4fdd,U+505a,U+5143,U+5149,U+514d,U+5171,U+5177,U+518c,U+51fb,U+521b,U+5229,U+522b,U+52a9,U+5305,U+5317,U+534e,U+5355,U+5357,U+535a,U+5373,U+539f,U+53bb,U+53ca,U+53cd,U+53d6,U+53e3,U+53f0,U+5458,U+5546,U+56db,U+573a,U+578b,U+57ce,U+58f0,U+590d,U+5934,U+5973,U+5b57,U+5b8c,U+5b98,U+5bb9,U+5bfc,U+5c06,U+5c11,U+5c31,U+5c55,U+5df2,U+5e03,U+5e38,U+5e76,U+5e94,U+5efa,U+5f71,U+5f97,U+5feb,U+6001,U+603b,U+60f3,U+611f,U+6216,U+624d,U+6253,U+6295,U+6301,U+6392,U+641c,U+652f,U+653e,U+6559,U+6599,U+661f,U+671f,U+672f,U+6761,U+67e5,U+6807,U+6837,U+683c,U+6848,U+6b22,U+6b64,U+6bd4,U+6c14,U+6c34,U+6c42,U+6ca1,U+6d41,U+6d77,U+6d88,U+6e05,U+6e38,U+6e90,U+7136,U+7231,U+7531,U+767e,U+76ee,U+76f4,U+771f,U+7801,U+793a,U+79cd,U+7a0b,U+7a7a,U+7acb,U+7ae0,U+7b2c,U+7b80,U+7ba1,U+7cbe,U+7d22,U+7ea7,U+7ed3,U+7ed9,U+7edf,U+7f16,U+7f6e,U+8001,U+800c,U+8272,U+8282,U+82b1,U+8350,U+88ab,U+88c5,U+897f,U+89c1,U+89c4,U+89e3,U+8a00,U+8ba1,U+8ba4,U+8bae-8bb0,U+8bbe,U+8bc1,U+8bc4,U+8bfb,U+8d28,U+8d39,U+8d77,U+8d85,U+8def,U+8eab,U+8f66,U+8f6c,U+8f7d,U+8fd0,U+9009,U+90ae,U+90fd,U+91cc-91cd,U+91cf,U+95fb,U+9650,U+96c6,U+9891,U+98ce,U+ff1f}
-  @font-face{font-family:'ZKOOL';src:url('./fonts/zcool-kuaile-118-400-normal.woff2') format('woff2');font-display:swap;unicode-range:U+d,U+3e,U+5f,U+7c,U+a0,U+a9,U+4e09-4e0b,U+4e0d-4e0e,U+4e13,U+4e1a,U+4e2a,U+4e3a-4e3b,U+4e4b,U+4e86,U+4e8e,U+4ea7,U+4eba,U+4ee4-4ee5,U+4eec,U+4f1a,U+4f4d,U+4f53,U+4f5c,U+4f60,U+4fe1,U+5165,U+5168,U+516c,U+5173,U+5176,U+5185,U+51fa,U+5206,U+5230,U+5236,U+524d,U+529b,U+52a0-52a1,U+52a8,U+5316,U+533a,U+53cb,U+53d1,U+53ef,U+53f7-53f8,U+5408,U+540c-540e,U+544a,U+548c,U+54c1,U+56de,U+56fd-56fe,U+5728,U+5730,U+5907,U+5916,U+591a,U+5927,U+5929,U+597d,U+5982,U+5b50,U+5b66,U+5b89,U+5b9a,U+5b9e,U+5ba2,U+5bb6,U+5bf9,U+5c0f,U+5de5,U+5e02,U+5e73-5e74,U+5e7f,U+5ea6,U+5f00,U+5f0f,U+5f53,U+5f55,U+5fae,U+5fc3,U+6027,U+606f,U+60a8,U+60c5,U+610f,U+6210-6211,U+6237,U+6240,U+624b,U+6280,U+62a5,U+63a5,U+63a8,U+63d0,U+6536,U+6570,U+6587,U+65b9,U+65e0,U+65f6,U+660e,U+662d,U+662f,U+66f4,U+6700,U+670d,U+672c,U+673a,U+6743,U+6765,U+679c,U+682a,U+6b21,U+6b63,U+6cbb,U+6cd5,U+6ce8,U+6d3b,U+70ed,U+7247-7248,U+7269,U+7279,U+73b0,U+7406,U+751f,U+7528,U+7535,U+767b,U+76f8,U+770b,U+77e5,U+793e,U+79d1,U+7ad9,U+7b49,U+7c7b,U+7cfb,U+7ebf,U+7ecf,U+7f8e,U+8005,U+8054,U+80fd,U+81ea,U+85cf,U+884c,U+8868,U+8981,U+89c6,U+8bba,U+8bdd,U+8bf4,U+8bf7,U+8d44,U+8fc7,U+8fd8-8fd9,U+8fdb,U+901a,U+9053,U+90e8,U+91d1,U+957f,U+95e8,U+95ee,U+95f4,U+9762,U+9875,U+9898,U+9996,U+9ad8,U+ff01,U+ff08-ff09}
-  .marker{font-family:'Marker',var(--hand-en);font-weight:400}
-  .dreams-head{text-align:left;margin:6px 0 0;position:relative}
-  /* 剪贴字母标题：每个字母一张小纸片 */
-  .collage-title{display:flex;flex-wrap:wrap;gap:2px 3px;line-height:1;margin:8px 0 6px;transform:rotate(-2deg)}
-  .collage-title .cl{display:inline-block;font:clamp(30px,5.2vw,58px)/1 'Marker',var(--hand-en);
-    color:#231a1a;padding:2px 8px 6px;background:#fff;position:relative;
-    box-shadow:3px 4px 0 rgba(43,43,43,.22)}
-  .collage-title .cl:nth-child(4n+1){background:#F7C9D9;transform:rotate(-6deg)}
-  .collage-title .cl:nth-child(4n+2){background:#FFF6DF;transform:rotate(4deg)}
-  .collage-title .cl:nth-child(4n+3){background:#FCE3EC;transform:rotate(-3deg)}
-  .collage-title .cl:nth-child(4n+4){background:#fff;transform:rotate(7deg)}
-  .collage-title .cl.sp{background:transparent;box-shadow:none;width:16px}
-  .collage-mark{position:absolute;right:2%;top:-4px;font:26px 'Marker',var(--hand-en);color:#EA9FBB;transform:rotate(14deg)}
-  .dreams-stage{position:relative;width:100%;height:720px;margin:14px auto 0}
-  /* 中间：QQ 人无边框，直接悬浮晃动 */
-  .dream-avatar{position:absolute;left:calc(50% - 140px);top:calc(50% - 200px);width:280px;z-index:3;text-align:center;
-    opacity:0;transform:scale(.9);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
-  .dream-avatar.in{opacity:1;transform:scale(1)}
-  .dream-avatar img{width:100%;height:auto;display:block;
-    filter:drop-shadow(6px 12px 10px rgba(180,120,150,.22));animation:qqFloat 3.6s ease-in-out infinite}
-  @keyframes qqFloat{0%,100%{transform:translateY(0) rotate(-1.4deg)}50%{transform:translateY(-13px) rotate(1.4deg)}}
-  /* 三个手绘涂鸦气泡：形状各异，无统一黑框 */
-  .goal-card{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    text-align:center;cursor:pointer;z-index:4;background:transparent;border:0;padding:18px;
-    opacity:0;transform:translateY(26px) rotate(var(--rot,0deg));
-    transition:opacity .55s ease,transform .38s cubic-bezier(.2,.8,.2,1)}
-  .goal-card.in{opacity:1;transform:translateY(0) rotate(var(--rot,0deg))}
-  .goal-card:hover,.goal-card:focus-visible{transform:translateY(-8px) rotate(0deg) scale(1.05);outline:none;z-index:7}
-  .goal-card:active{transform:translateY(-2px) scale(.98)}
-  .goal-card .blob{position:absolute;inset:0;z-index:-1;width:100%;height:100%}
-  /* 上：粉色蜡笔涂抹椭圆 */
-  .gc1{left:calc(50% - 165px);top:0;width:330px;height:160px;--rot:-3deg}
-  /* 左：紫色不规则涂鸦圈 */
-  .gc2{left:0;top:calc(50% - 88px);width:300px;height:176px;--rot:5deg}
-  /* 右：黄色撕纸便利贴 */
-  .gc3{right:0;top:calc(50% - 84px);width:310px;height:168px;--rot:-4deg}
-  .goal-card h3{font-family:'ZKOOL',var(--hand-cn);font-size:34px;font-weight:700;color:#2a1d1d;
-    margin:0 0 2px;line-height:1.15;text-shadow:2px 2px 0 rgba(255,255,255,.85)}
-  .goal-card p{font:19px 'Marker',var(--hand-en);color:#5a3a4a;margin:0;letter-spacing:.01em;
-    text-shadow:1.5px 1.5px 0 rgba(255,255,255,.9)}
-  .dream-doodle{position:absolute;z-index:2;pointer-events:none}
-  .dream-doodle svg{display:block;width:100%;height:100%;overflow:visible}
-  .dst1{width:40px;height:40px;left:30%;top:9%;transform:rotate(14deg)}
-  .dst2{width:32px;height:32px;right:28%;top:16%;transform:rotate(-16deg)}
-  .dst3{width:36px;height:36px;left:18%;bottom:20%;transform:rotate(22deg)}
-  .dht1{width:30px;height:30px;right:17%;bottom:24%;transform:rotate(-10deg)}
-  .dmo1{width:38px;height:38px;left:44%;top:3%;transform:rotate(8deg)}
-  .dmo2{width:26px;height:26px;right:38%;bottom:9%;transform:rotate(-18deg)}
-  /* 礼花画布 + 鼠标小心心 */
-  #fxCanvas{position:fixed;inset:0;z-index:190;pointer-events:none;display:block}
-  .trail-heart{position:fixed;z-index:195;pointer-events:none;font:20px var(--hand-en);color:#EA9FBB;
-    text-shadow:0 1px 0 #fff;animation:heartFloat .95s ease-out forwards}
-  @keyframes heartFloat{0%{opacity:.9;transform:translate(-50%,-50%) scale(.7)}
-    60%{opacity:.7}100%{opacity:0;transform:translate(-50%,-160%) scale(1.25)}}
-  /* 鼠标黄色小星星（首页 / 实习 / 项目页） */
-  .trail-star{position:fixed;z-index:195;pointer-events:none;font:22px var(--hand-en);color:#F2C94C;
-    text-shadow:1px 1px 0 #fff,0 0 6px rgba(242,201,76,.5);animation:starFloat 1s ease-out forwards}
-  @keyframes starFloat{0%{opacity:.95;transform:translate(-50%,-50%) scale(.5) rotate(0deg)}
-    55%{opacity:.8}100%{opacity:0;transform:translate(-50%,40px) scale(1.15) rotate(90deg)}}
-
-  @media(max-width:900px){
-    .dreams{padding:64px 0 84px}
-    .dreams-stage{height:auto;display:flex;flex-direction:column;align-items:center;gap:26px}
-    .dream-avatar,.goal-card{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:min(320px,88%);transform:none;
-      margin:0;opacity:1}
-    .dream-avatar{order:0;align-self:center;left:auto;top:auto;position:relative;width:min(260px,70%)}
-    .goal-card{order:1;--rot:0deg;position:relative;left:auto;right:auto;top:auto;
-      width:min(300px,88%);height:150px;flex:none;margin:0}
-    .goal-card.in{transform:none}
-    .goal-card:hover,.goal-card:focus-visible{transform:translateY(-6px) scale(1.02)}
-    .collage-title .cl{font-size:clamp(22px,7vw,36px);padding:1px 5px 4px}
-    .dream-doodle{display:none}
-    .stage{width:calc(100% - 32px);height:auto;min-height:0;padding:36px 0 120px}
-    .pink-paper{top:1%;bottom:2%}
-    .card,.hero-center,.welcome,.foot{position:relative;inset:auto;right:auto;left:auto;top:auto;bottom:auto;transform:none}
-    .card{width:min(280px,80%);margin:0 auto 18px}
-    .card-cv,.card-dream,.card-intern{margin-left:auto;margin-right:auto}
-    .card:hover,.card:focus-visible,.card-cv:hover,.card-cv:focus-visible,
-    .card-dream:hover,.card-dream:focus-visible,.card-intern:hover,.card-intern:focus-visible{transform:scale(1.02)}
-    .hero-center{width:min(360px,92%);margin:26px auto 40px}
-    .welcome{width:min(340px,92%);margin:0 auto;text-align:center}
-    .welcome h1{font-size:40px}
-    .welcome .squiggle{margin-left:auto;margin-right:auto}
-    .foot{margin:34px auto 0;text-align:center;white-space:normal;font-size:10px;line-height:1.6;padding:0 8px}
-    .doodle{opacity:.7}
-    .internships{padding:70px 0 80px}
-    .intern-wrap{width:calc(100% - 32px)}
-    .intern-head h2{font-size:56px}
-    .intern-grid{grid-template-columns:1fr;gap:34px}
-    .flip-deck{height:auto;display:flex;flex-direction:column;align-items:center;gap:26px;perspective:none}
-    .flip-card{position:relative;left:auto;top:auto;transform:none!important;opacity:1!important;width:min(100%,420px)}
-    .flip-tools{order:3}
-    .link-status{order:4}
-    .radar .lbl{font-size:16px}
-    .projects{padding:60px 0 80px}
-    .proj-wrap{width:calc(100% - 32px)}
-    .proj-grid{grid-template-columns:1fr;gap:26px}
-    .proj-card{min-height:0;transform:none;opacity:1}
-    .proj-card .media{min-height:190px}
-  }
-  /* 简历弹窗 */
-  body.modal-open{overflow:hidden}
-  .cv-modal{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;
-    padding:3vh 4vw;background:rgba(43,43,43,.62);backdrop-filter:blur(3px)}
-  .cv-modal.open{display:flex;animation:fadeModal .22s ease}
-  @keyframes fadeModal{from{opacity:0}to{opacity:1}}
-  .cv-sheet{position:relative;height:94vh;width:calc(94vh * 0.707 + 34px);max-width:94vw;
-    background:#FFFEFC;border:3px solid var(--pink-deep);border-radius:235px 16px 225px 14px/16px 225px 14px 235px;
-    box-shadow:9px 11px 0 rgba(234,159,187,.4);padding:14px;overflow:hidden;
-    animation:popModal .28s cubic-bezier(.2,.85,.25,1)}
-  @keyframes popModal{from{transform:scale(.94) rotate(-1deg);opacity:0}to{transform:none;opacity:1}}
-  .cv-close{position:absolute;right:10px;top:8px;z-index:3;width:34px;height:34px;border:2.5px solid var(--pink-deep);
-    border-radius:50%;background:#FFF7F2;font:700 20px var(--hand-en);color:#a8527a;cursor:pointer;
-    box-shadow:3px 4px 0 rgba(234,159,187,.4);line-height:1}
-  .cv-close:hover{background:var(--pink);transform:rotate(90deg)}
-  .cv-frame{width:100%;height:100%;border:0;border-radius:6px;background:#fff;display:block;
-    object-fit:contain}
-  @media(max-width:900px){
-    .cv-sheet{width:94vw;height:92vh;padding:12px;border-radius:170px 12px 165px 12px/12px 165px 12px 170px}
-  }
-  @media(prefers-reduced-motion:reduce){
-    .card,.portrait{transition:none}
-    .cv-modal.open,.cv-sheet{animation:none}
-    .dream-avatar img{animation:none}
-  }
-</style>
-</head>
-<body>
-<!-- 蜡笔粗糙滤镜：让描边呈现手绘毛边 -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <filter id="crayonRough" x="-20%" y="-20%" width="140%" height="140%">
-    <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="3" seed="7" result="noise"/>
-    <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"/>
-  </filter>
-  <!-- 柔和手绘滤镜：线条连续不断裂，仅轻微起伏（用于腾讯项目插图） -->
-  <filter id="crayonSmooth" x="-10%" y="-10%" width="120%" height="120%">
-    <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" seed="5" result="noise"/>
-    <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.2" xChannelSelector="R" yChannelSelector="G"/>
-  </filter>
-  <!-- 蜡笔干刷：边缘扭曲 + 高频颗粒挖空，露出纸底 -->
-  <filter id="crayonBrush" x="-20%" y="-20%" width="140%" height="140%">
-    <feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="3" seed="4" result="warp"/>
-    <feDisplacementMap in="SourceGraphic" in2="warp" scale="38" xChannelSelector="R" yChannelSelector="G" result="rough"/>
-    <feTurbulence type="fractalNoise" baseFrequency="0.3 0.07" numOctaves="3" seed="13" result="grain"/>
-    <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .62 .62 .62 0 -.26" result="grainA"/>
-    <feComposite in="rough" in2="grainA" operator="in"/>
-  </filter>
-  <!-- 连续蜡笔笔刷背景（覆盖两页）：柔和浅粉，深粉面积收小 -->
-  <symbol id="crayonScene" viewBox="0 0 1440 2700" preserveAspectRatio="none">
-    <g filter="url(#crayonBrush)">
-      <!-- 第一页 左上：大面积浅粉 + 小面积稍深 -->
-      <path d="M-30 -20 L350 -30 Q400 90 310 190 Q220 260 60 230 L-30 180 Z" fill="#F7C9D9" opacity=".8"/>
-      <path d="M-20 40 Q130 30 220 110 Q260 170 170 210 Q55 230 -20 190 Z" fill="#F4AFC8" opacity=".55"/>
-      <!-- 第一页 右上小笔刷 -->
-      <path d="M1240 -20 L1470 -20 L1470 170 Q1370 140 1300 90 Q1250 40 1240 -20 Z" fill="#F7C9D9" opacity=".7"/>
-      <!-- 第一页 左下小点缀 -->
-      <path d="M-20 640 Q120 620 210 680 Q180 740 60 720 L-20 700 Z" fill="#F7C9D9" opacity=".6"/>
-      <!-- 过渡带 1→2 -->
-      <path d="M1180 820 Q1360 800 1470 860 L1470 1010 Q1340 980 1230 900 Z" fill="#FBE0EA" opacity=".6"/>
-      <!-- 第二页 右上 -->
-      <path d="M1360 1020 L1470 1020 L1470 1300 Q1410 1260 1370 1180 Z" fill="#F7C9D9" opacity=".6"/>
-      <path d="M-30 1600 Q300 1560 600 1630 Q900 1700 1180 1610 Q1360 1560 1470 1610 L1470 1830 L-30 1830 Z" fill="#F7C9D9" opacity=".7"/>
-      <!-- 过渡带 2→3 -->
-      <path d="M-20 1840 Q200 1810 330 1870 Q280 1930 90 1900 L-20 1890 Z" fill="#FBE0EA" opacity=".6"/>
-      <!-- 第三页 左上 / 右下浅粉 -->
-      <path d="M-30 1980 L250 1970 Q300 2070 220 2150 Q140 2200 -30 2160 Z" fill="#F7C9D9" opacity=".6"/>
-      <path d="M1200 2100 Q1340 2080 1470 2140 L1470 2480 Q1350 2440 1260 2320 Z" fill="#F7C9D9" opacity=".55"/>
-      <!-- 底部大浅粉收尾 -->
-      <path d="M-30 2500 Q300 2460 600 2530 Q900 2600 1180 2510 Q1360 2460 1470 2510 L1470 2730 L-30 2730 Z" fill="#F7C9D9" opacity=".75"/>
-      <path d="M-20 2600 Q280 2560 560 2630 Q860 2700 1140 2620 Q1330 2570 1470 2610 L1470 2730 L-20 2730 Z" fill="#FBE0EA" opacity=".8"/>
-      <!-- 黄色小笔刷 -->
-      <path d="M1300 250 Q1350 235 1380 275 Q1355 315 1310 295 Z" fill="#F6D77A" opacity=".5"/>
-      <path d="M620 1690 Q680 1670 720 1710 Q700 1750 640 1730 Z" fill="#F6D77A" opacity=".45"/>
-      <path d="M1120 2280 Q1170 2265 1200 2305 Q1175 2345 1130 2325 Z" fill="#F6D77A" opacity=".5"/>
-    </g>
-  </symbol>
-</svg>
-<div class="grain" aria-hidden="true"></div>
-
-<div class="page-flow">
-<svg class="crayon-bg" viewBox="0 0 1440 2700" preserveAspectRatio="none" aria-hidden="true"><use href="#crayonScene" width="1440" height="2700"/></svg>
-
-<main class="stage">
-
-  <!-- 涂鸦星星：显式写进 HTML 的手绘符号 -->
-  <span class="doodle d1" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 3 Q22 16 37 20 Q22 24 20 37 Q18 24 3 20 Q18 16 20 3Z" fill="#FFFEFC" stroke="#2B2B2B" stroke-width="2.6" stroke-linejoin="round"/></svg></span>
-  <span class="doodle d2" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 5 Q21 17 35 20 Q21 23 20 35 Q19 23 5 20 Q19 17 20 5Z" fill="#F6D77A" stroke="#2B2B2B" stroke-width="2.6" stroke-linejoin="round"/></svg></span>
-  <span class="doodle d3" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 5 Q22 17 35 20 Q22 23 20 35 Q18 23 5 20 Q18 17 20 5Z" fill="#B7A2D6" stroke="#2B2B2B" stroke-width="2.6" stroke-linejoin="round"/></svg></span>
-  <span class="doodle d4" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 3 Q22 16 37 20 Q22 24 20 37 Q18 24 3 20 Q18 16 20 3Z" fill="#9FC7E2" stroke="#2B2B2B" stroke-width="2.6" stroke-linejoin="round"/></svg></span>
-  <span class="doodle d5" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 5 Q22 17 35 20 Q22 23 20 35 Q18 23 5 20 Q18 17 20 5Z" fill="#A9D6BB" stroke="#2B2B2B" stroke-width="2.6" stroke-linejoin="round"/></svg></span>
-
-  <!-- 入口组件：CV 简历 -->
-  <button class="card card-cv" type="button" data-card="cv" aria-label="Resume - about me">
-    <span class="t">Resume</span>
-    <span class="art" aria-hidden="true">
-      <svg viewBox="0 0 130 120">
-        <rect x="24" y="12" width="82" height="96" rx="7" fill="#EAF3E4" stroke="#2B2B2B" stroke-width="3"/>
-        <path d="M36 34 H94 M36 46 H94" stroke="#5B7A52" stroke-width="2.8" stroke-linecap="round"/>
-        <rect x="36" y="62" width="12" height="12" rx="2" fill="#FFFEFC" stroke="#2B2B2B" stroke-width="2.4"/>
-        <rect x="36" y="80" width="12" height="12" rx="2" fill="#FFFEFC" stroke="#2B2B2B" stroke-width="2.4"/>
-        <path d="M56 68 H92 M56 86 H92" stroke="#5B7A52" stroke-width="2.6" stroke-linecap="round"/>
-        <path d="M18 8 L30 4" stroke="#2B2B2B" stroke-width="2.4" stroke-linecap="round"/>
-      </svg>
-    </span>
-    <span class="desc">Everything about me, starting right here.</span>
-  </button>
-
-  <!-- 入口组件：梦想 / 目标 -->
-  <button class="card card-dream" type="button" data-card="dream" aria-label="Dreams and goals">
-    <span class="t">Dreams / Goals</span>
-    <span class="art" aria-hidden="true">
-      <svg viewBox="0 0 150 110">
-        <path d="M10 58 L138 12 L103 100 L76 74 L56 94 Z" fill="#DCEAF5" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
-        <path d="M76 74 L138 12 M76 74 L103 100" stroke="#2B2B2B" stroke-width="2.6" stroke-linejoin="round"/>
-        <path d="M8 30 l6 -8 M20 22 l3 -9 M4 48 l-3 -6" stroke="#2B2B2B" stroke-width="2.4" stroke-linecap="round"/>
-      </svg>
-    </span>
-    <span class="desc">The places to go, the person to become.</span>
-  </button>
-
-  <!-- 入口组件：实习经历 -->
-  <button class="card card-intern" type="button" aria-label="Internship experience">
-    <span class="t">Internships</span>
-    <span class="art" aria-hidden="true">
-      <svg viewBox="0 0 160 120">
-        <rect x="30" y="14" width="100" height="68" rx="6" fill="#EADFF2" stroke="#2B2B2B" stroke-width="3"/>
-        <circle cx="68" cy="40" r="2.6" fill="#2B2B2B"/><circle cx="92" cy="40" r="2.6" fill="#2B2B2B"/>
-        <path d="M68 50 Q80 62 92 50" fill="none" stroke="#2B2B2B" stroke-width="2.6" stroke-linecap="round"/>
-        <path d="M18 86 H142 L152 100 H8 Z" fill="#EADFF2" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
-        <path d="M72 93 H88" stroke="#2B2B2B" stroke-width="2.4" stroke-linecap="round"/>
-        <path d="M136 12 l7 -8 M144 24 l9 -3 M130 4 l2 -8" stroke="#B7A2D6" stroke-width="3" stroke-linecap="round"/>
-      </svg>
-    </span>
-    <span class="desc">AI product intern at Tencent &amp; Xiaohongshu.</span>
-  </button>
-
-  <!-- 中间：QQ人 跟随鼠标动效 -->
-  <section class="hero-center" aria-label="Character animation">
-    <div class="portrait">
-      <div class="tape" aria-hidden="true"></div>
-      <div class="ip-sprite" id="ipSprite" aria-hidden="true"></div>
-    </div>
-  </section>
-
-  <!-- 右侧手写欢迎语 -->
-  <div class="welcome">
-    <h1 aria-label="Welcome to Joy's Planet">
-      <span class="wrow"><span class="lt">W</span><span class="lt">e</span><span class="lt">l</span><span class="lt">c</span><span class="lt">o</span><span class="lt">m</span><span class="lt">e</span><span class="lt sp"></span><span class="lt">t</span><span class="lt">o</span></span>
-      <span class="wrow"><span class="lt">J</span><span class="lt">o</span><span class="lt">y</span><span class="lt">'</span><span class="lt">s</span><span class="lt sp"></span><span class="lt">P</span><span class="lt">l</span><span class="lt">a</span><span class="lt">n</span><span class="lt">e</span><span class="lt">t</span></span>
-    </h1>
-    <svg class="squiggle" viewBox="0 0 200 18" aria-hidden="true">
-      <path d="M4 11 Q26 2 52 12 T104 11 T156 12 T196 9" fill="none" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
-    </svg>
-    <div class="ready">ready, go! ✳</div>
-  </div>
-
-  <div class="foot">✦ ZHIYU CHEN · AI PRODUCT MANAGER ✦ &nbsp; ✦ MADE WITH LOVE ✦</div>
-  <div class="scroll-hint" id="scrollHint" role="button" tabindex="0">scroll down to explore ↓</div>
-</main>
-
-<!-- PAGE 02 · INTERNSHIPS -->
-<section class="internships" id="internships" aria-label="Internships">
-  <!-- 涂鸦星星 -->
-  <span class="cstar s1" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 2 Q23 16 38 20 Q23 24 20 38 Q17 24 2 20 Q17 16 20 2Z" fill="#F6D77A" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/></svg></span>
-  <span class="cstar s2" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 2 Q23 16 38 20 Q23 24 20 38 Q17 24 2 20 Q17 16 20 2Z" fill="#FFFEFC" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/></svg></span>
-  <span class="cstar s3" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 3 Q23 16 37 20 Q23 24 20 37 Q17 24 3 20 Q17 16 20 3Z" fill="#F6D77A" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/></svg></span>
-  <div class="intern-wrap">
-    <span class="page-mark">02 / INTERNSHIPS</span>
-    <div class="intern-head">
-      <h2>Internships</h2>
-    </div>
-
-    <div class="intern-grid">
-      <!-- 左侧：翻页卡片堆 -->
-      <div>
-        <div class="flip-deck" id="flipDeck">
-          <article class="flip-card red is-front" id="cardRed" data-key="red">
-            <span class="paper-grain" aria-hidden="true"></span>
-            <div class="card-bar"><span class="co">Red note</span>
-              <button class="view" type="button" data-view="red">View details ↗</button></div>
-            <img src="./小红书实习.png" alt="Rednote AI PM - globalization and AI" />
+        <section class="scene-ui studio-ui" data-ui="5" aria-label="Myself">
+          <div class="section-heading myself-heading">
+            <small>MYSELF · NINE LITTLE CHAPTERS</small>
+            <h2>Life, in <em>color.</em></h2>
+          </div>
+          <div id="myself-carousel" class="myself-carousel" role="region" aria-roledescription="carousel" aria-label="Joy's life in nine photographs" tabindex="0">
+            <div id="myself-track" class="myself-track"></div>
+          </div>
+          <article class="myself-caption" aria-live="polite" aria-atomic="true">
+            <div class="myself-caption-meta"><span id="myself-chapter">01 / 09</span><span id="myself-label">HELLO, JOY</span></div>
+            <p id="myself-story">Hi, I'm Joy — an ENFP made of bright colors and curious ideas.</p>
           </article>
-          <article class="flip-card tencent is-back" id="cardTencent" data-key="tencent">
-            <span class="paper-grain" aria-hidden="true"></span>
-            <div class="card-bar"><span class="co">Tencent Doc</span>
-              <button class="view" type="button" data-view="tencent">View details ↗</button></div>
-            <img src="./腾讯实习.png" alt="Tencent Doc AI PM - AI writing and layout" />
+          <div class="myself-controls">
+            <button id="myself-prev" aria-label="Previous photograph">←</button>
+            <div id="myself-dots" aria-label="Choose a photograph"></div>
+            <button id="myself-next" aria-label="Next photograph">→</button>
+          </div>
+          <div class="myself-hint">DRAG · CLICK A PHOTO · USE ← →</div>
+        </section>
+
+        <section class="scene-ui work-ui" data-ui="6" aria-label="Selected work">
+          <div class="section-heading work-heading"><small>DRAG TO BROWSE · CLICK A PROJECT TO OPEN</small><h2>Selected<br />work</h2></div>
+          <div class="filter-tabs" aria-label="Internship projects"><span>REDNOTE · 04</span><span>TENCENT DOCS · 03</span></div>
+          <div id="work-carousel" class="work-carousel"></div>
+          <div class="project-controller">
+            <button id="work-prev" aria-label="Previous project">‹</button>
+            <span id="work-current">Project 01 · 2026</span>
+            <button id="work-next" aria-label="Next project">›</button>
+            <button id="work-open">OPEN</button>
+            <button id="all-work" class="pink">ALL PROJECTS (<span>07</span>)</button>
+          </div>
+        </section>
+
+        <section class="scene-ui play-ui" data-ui="7" aria-label="Playground">
+          <div class="section-heading play-heading"><small>VIBE CODING · SMALL TOOLS, BUILT TO LEARN</small><h2>Playground</h2></div>
+          <article class="play-info">
+            <h2>DESKTODO</h2>
+            <h3>A tiny to-do list that stays within reach.</h3>
+            <p>A macOS desktop widget for quick capture, focus timers and gentle reminders, built with Electron and JavaScript.</p>
+            <div class="tags"><span>VIBE CODING</span><span>DESKTOP APP</span><span>PRODUCTIVITY</span></div>
+            <div class="play-actions"><button id="desktodo-guide" class="pink">READ THE GUIDE ↗</button><button id="desktodo-github">GITHUB ↗</button></div>
+            <small>VIBE CODING · BUILT WITH CURIOSITY</small>
           </article>
-        </div>
-        <div class="flip-tools">
-          <button class="flip-btn" id="flipBtn" type="button">↻ Flip the page</button>
-        </div>
+        </section>
+
+        <section class="scene-ui contact-ui" data-ui="8" aria-label="Contact">
+          <div class="contact-copy">
+            <h2>Say<br /><em>hello.</em></h2>
+            <h3>Have a question, an idea, or something worth making? Write to me.</h3>
+            <div class="contact-row"><span>EMAIL</span><b id="email-text">Email coming soon</b><button id="copy-email" disabled>SOON</button></div>
+            <div class="contact-row"><span>GITHUB</span><b>dragon2147483647-cell</b><button id="github-action">OPEN ↗</button></div>
+            <div class="contact-row"><span>RESUME</span><b>AI Product Manager · PDF</b><button id="resume-action">SOON</button></div>
+            <small>AI PRODUCT MANAGER · ALWAYS CURIOUS</small>
+          </div>
+          <button id="write-now" class="write-now">SAY<br />HI</button>
+          <div class="contact-paper-label"><b>WRITE ME ANYTHING</b><em>and a curious human will read it.*</em><span>CONTENTS: 1 PAD · 1 PENCIL · 1 REAL HUMAN*</span></div>
+        </section>
+      </main>
+
+      <footer id="hud">
+        <div class="scene-label"><b id="scene-number">S0</b><span id="scene-name">JOY'S PLANET</span></div>
+        <div id="scene-progress" aria-label="Scene progress"></div>
+        <div class="utility-controls"><button id="grain-toggle">NO GRAIN</button><button id="sound-toggle">··· SOUND OFF</button></div>
+      </footer>
+    </div>
+
+    <div id="scroller" aria-label="Scroll through the experience">
+      <section aria-label="Joy's Planet"></section><section aria-label="AI products"></section><section aria-label="Video"></section><section aria-label="Keywords"></section><section aria-label="Taste"></section><section aria-label="Myself"></section><section aria-label="Selected work"></section><section aria-label="Playground"></section><section aria-label="Contact"></section>
+    </div>
+
+    <div id="project-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden>
+      <button class="overlay-close" aria-label="Close project">CLOSE ×</button>
+      <div class="detail-index">AI PRODUCT WORK / <span id="detail-number">01</span></div>
+      <div class="detail-layout">
+        <div class="detail-visual"><img id="detail-image" alt="" /></div>
+        <article class="detail-copy"><small id="detail-year">2026</small><h2 id="detail-title"></h2><h3 id="detail-tagline"></h3><p id="detail-description"></p><div id="detail-tags" class="tags"></div><div class="detail-credits"><span>FOCUS</span><b>AI Product · Evaluation · Prototyping</b><span>TYPE</span><b>Internship project</b></div><div class="detail-nav"><button id="detail-prev">← PREVIOUS</button><button id="detail-next">NEXT →</button></div></article>
       </div>
-
-      <!-- 右侧：对应文案 + 雷达图 -->
-      <aside class="info-panel" id="infoPanel">
-        <div class="job" id="infoJob">Job · Rednote AI PM</div>
-        <h3 id="infoCo">Red note</h3>
-        <div class="identity" id="infoIdentity">Rednote Translation Lead</div>
-        <div class="dates" id="infoDates">2026.6 – 2026.11</div>
-        <div class="sep"></div>
-
-        <div class="radar-wrap">
-          <!-- Rednote radar: grid rings share one center (210,160); ring5 = full score 5 -->
-          <svg class="radar active" id="radarRed" viewBox="0 0 420 320" role="img" aria-label="Rednote skill radar">
-            <polygon class="grid" points="210,140 227.3,150 227.3,170 210,180 192.7,170 192.7,150"/>
-            <polygon class="grid" points="210,120 244.6,140 244.6,180 210,200 175.4,180 175.4,140"/>
-            <polygon class="grid" points="210,100 262,130 262,190 210,220 158,190 158,130"/>
-            <polygon class="grid" points="210,80 279.3,120 279.3,200 210,240 140.7,200 140.7,120"/>
-            <polygon class="grid full" points="210,60 296.6,110 296.6,210 210,260 123.4,210 123.4,110"/>
-            <line class="axis" x1="210" y1="160" x2="210" y2="60"/>
-            <line class="axis" x1="210" y1="160" x2="296.6" y2="110"/>
-            <line class="axis" x1="210" y1="160" x2="296.6" y2="210"/>
-            <line class="axis" x1="210" y1="160" x2="210" y2="260"/>
-            <line class="axis" x1="210" y1="160" x2="123.4" y2="210"/>
-            <line class="axis" x1="210" y1="160" x2="123.4" y2="110"/>
-            <polygon class="shape" points="210,70 279.3,120 287.9,205 210,240 158,190 140.7,120"/>
-            <circle class="dot" cx="210" cy="70" r="4.5"/><circle class="dot" cx="279.3" cy="120" r="4.5"/>
-            <circle class="dot" cx="287.9" cy="205" r="4.5"/><circle class="dot" cx="210" cy="240" r="4.5"/>
-            <circle class="dot" cx="158" cy="190" r="4.5"/><circle class="dot" cx="140.7" cy="120" r="4.5"/>
-            <text class="lbl" x="210" y="28" text-anchor="middle">Feature design</text>
-            <text class="val" x="210" y="46" text-anchor="middle">4.5</text>
-            <text class="lbl" x="320.9" y="100" text-anchor="start">User insight</text>
-            <text class="val" x="320.9" y="116" text-anchor="start">4.0</text>
-            <text class="lbl" x="320.9" y="228" text-anchor="start">Model eval</text>
-            <text class="val" x="320.9" y="244" text-anchor="start">4.5</text>
-            <text class="lbl" x="210" y="304" text-anchor="middle">i18n</text>
-            <text class="val" x="210" y="288" text-anchor="middle">4.0</text>
-            <text class="lbl" x="99.1" y="228" text-anchor="end">Vibe coding</text>
-            <text class="val" x="99.1" y="244" text-anchor="end">3.0</text>
-            <text class="lbl" x="99.1" y="100" text-anchor="end">Data analysis</text>
-            <text class="val" x="99.1" y="116" text-anchor="end">4.0</text>
-          </svg>
-
-          <!-- Tencent radar: same grid geometry; data sits on the matching axes -->
-          <svg class="radar" id="radarTencent" viewBox="0 0 420 320" role="img" aria-label="Tencent skill radar">
-            <polygon class="grid" points="210,140 227.3,150 227.3,170 210,180 192.7,170 192.7,150"/>
-            <polygon class="grid" points="210,120 244.6,140 244.6,180 210,200 175.4,180 175.4,140"/>
-            <polygon class="grid" points="210,100 262,130 262,190 210,220 158,190 158,130"/>
-            <polygon class="grid" points="210,80 279.3,120 279.3,200 210,240 140.7,200 140.7,120"/>
-            <polygon class="grid full" points="210,60 296.6,110 296.6,210 210,260 123.4,210 123.4,110"/>
-            <line class="axis" x1="210" y1="160" x2="210" y2="60"/>
-            <line class="axis" x1="210" y1="160" x2="296.6" y2="110"/>
-            <line class="axis" x1="210" y1="160" x2="296.6" y2="210"/>
-            <line class="axis" x1="210" y1="160" x2="210" y2="260"/>
-            <line class="axis" x1="210" y1="160" x2="123.4" y2="210"/>
-            <line class="axis" x1="210" y1="160" x2="123.4" y2="110"/>
-            <polygon class="shape" points="210,80 270.6,125 296.6,210 210,220 123.4,210 140.7,120"/>
-            <circle class="dot" cx="210" cy="80" r="4.5"/><circle class="dot" cx="270.6" cy="125" r="4.5"/>
-            <circle class="dot" cx="296.6" cy="210" r="4.5"/><circle class="dot" cx="210" cy="220" r="4.5"/>
-            <circle class="dot" cx="123.4" cy="210" r="4.5"/><circle class="dot" cx="140.7" cy="120" r="4.5"/>
-            <text class="lbl" x="210" y="28" text-anchor="middle">Feature design</text>
-            <text class="val" x="210" y="46" text-anchor="middle">4.0</text>
-            <text class="lbl" x="320.9" y="100" text-anchor="start">User insight</text>
-            <text class="val" x="320.9" y="116" text-anchor="start">3.5</text>
-            <text class="lbl" x="320.9" y="228" text-anchor="start">Prompt eng.</text>
-            <text class="val" x="320.9" y="244" text-anchor="start">5.0</text>
-            <text class="lbl" x="210" y="304" text-anchor="middle">Model eval</text>
-            <text class="val" x="210" y="288" text-anchor="middle">3.0</text>
-            <text class="lbl" x="99.1" y="228" text-anchor="end">Vibe coding</text>
-            <text class="val" x="99.1" y="244" text-anchor="end">5.0</text>
-            <text class="lbl" x="99.1" y="100" text-anchor="end">Data analysis</text>
-            <text class="val" x="99.1" y="116" text-anchor="end">4.0</text>
-          </svg>
-        </div>
-        <div class="info-foot" id="infoFoot">✦ skill radar · 5-point scale ✦</div>
-      </aside>
-    </div>
-  </div>
-</section>
-
-<!-- PAGE 03 · REDNOTE PROJECTS -->
-<section class="projects" id="projects" aria-label="Rednote projects">
-  <div class="proj-wrap">
-    <div class="proj-head">
-      <span class="page-mark">03 / PROJECTS</span>
-      <h2>Rednote</h2>
     </div>
 
-    <div class="proj-grid">
-      <!-- 卡片 1：源语言模型（手绘思维导图） -->
-      <button class="proj-card" type="button" data-proj="language" aria-label="源语言模型">
-        <span class="num">1</span>
-        <h3><span class="br">{</span>源语言模型<span class="br">}</span></h3>
-        <span class="media">
-          <svg viewBox="0 0 1280 620" role="img" aria-label="源语言识别模型思维导图">
-            <g filter="url(#crayonRough)" font-family="'Xingkai SC','Kaiti SC',cursive" font-size="21">
-              <!-- 中心 -->
-              <rect x="520" y="266" width="240" height="88" rx="16" fill="#F7C9D9" stroke="#2B2B2B" stroke-width="3.5"/>
-              <text x="640" y="300" text-anchor="middle" font-weight="700">源语言识别</text>
-              <text x="640" y="330" text-anchor="middle" font-weight="700">模型评测</text>
-              <!-- 分支1 三次迭代 -->
-              <path d="M520 300 Q370 250 300 160" fill="none" stroke="#2B2B2B" stroke-width="3"/>
-              <rect x="120" y="60" width="250" height="62" rx="14" fill="#EAF3E4" stroke="#2B2B2B" stroke-width="3"/>
-              <text x="245" y="99" text-anchor="middle" font-weight="700">三次迭代 · 8月</text>
-              <rect x="95" y="150" width="150" height="48" rx="12" fill="#fff" stroke="#2B2B2B" stroke-width="2.6"/>
-              <text x="170" y="181" text-anchor="middle">V1 70.8%</text>
-              <rect x="262" y="150" width="150" height="48" rx="12" fill="#fff" stroke="#2B2B2B" stroke-width="2.6"/>
-              <text x="337" y="181" text-anchor="middle">V2 80%</text>
-              <rect x="429" y="150" width="160" height="48" rx="12" fill="#F6D77A" stroke="#2B2B2B" stroke-width="2.6"/>
-              <text x="509" y="181" text-anchor="middle" font-weight="700">V3 96% ✓</text>
-              <path d="M245 122 L170 150 M245 122 L337 150 M400 174 L429 174" fill="none" stroke="#2B2B2B" stroke-width="2.4"/>
-              <!-- 分支2 短文本降级 -->
-              <path d="M640 266 Q640 190 780 150" fill="none" stroke="#2B2B2B" stroke-width="3"/>
-              <rect x="720" y="60" width="270" height="62" rx="14" fill="#DCEAF5" stroke="#2B2B2B" stroke-width="3"/>
-              <text x="855" y="99" text-anchor="middle" font-weight="700">短文本降级 · 9.10</text>
-              <rect x="745" y="150" width="230" height="48" rx="12" fill="#fff" stroke="#2B2B2B" stroke-width="2.6"/>
-              <text x="860" y="181" text-anchor="middle">&lt;50字符 → 单语种</text>
-              <!-- 分支3 中文笔记降级 -->
-              <path d="M760 354 Q900 400 960 470" fill="none" stroke="#2B2B2B" stroke-width="3"/>
-              <rect x="840" y="470" width="330" height="62" rx="14" fill="#EADFF2" stroke="#2B2B2B" stroke-width="3"/>
-              <text x="1005" y="509" text-anchor="middle" font-weight="700">中文笔记降级 · 9.14</text>
-              <rect x="880" y="548" width="250" height="48" rx="12" fill="#fff" stroke="#2B2B2B" stroke-width="2.6"/>
-              <text x="1005" y="579" text-anchor="middle">英文话题 → V1优先</text>
-              <!-- 成果 -->
-              <path d="M520 340 Q360 420 300 470" fill="none" stroke="#2B2B2B" stroke-width="3"/>
-              <rect x="90" y="470" width="290" height="62" rx="14" fill="#FCE3EC" stroke="#2B2B2B" stroke-width="3"/>
-              <text x="235" y="509" text-anchor="middle" font-weight="700">成果 · 合集 70.8→96%</text>
-              <rect x="120" y="548" width="230" height="48" rx="12" fill="#fff" stroke="#2B2B2B" stroke-width="2.6"/>
-              <text x="235" y="579" text-anchor="middle">消费时长 ↑</text>
-            </g>
-          </svg>
-        </span>
-        <span class="go">Open project ↗</span>
-      </button>
-
-      <!-- 卡片 2：图片翻译 -->
-      <button class="proj-card" type="button" data-proj="image" aria-label="图片翻译规则与标注SOP">
-        <span class="num">2</span>
-        <h3><span class="br">{</span>图片翻译规则与标注 SOP<span class="br">}</span></h3>
-        <span class="media"><img src="./图片翻译标注SOP.png" alt="图片翻译标注 SOP 流程图" /></span>
-        <span class="go">Open project ↗</span>
-      </button>
-
-      <!-- 卡片 3：AI dubbing -->
-      <button class="proj-card" type="button" data-proj="dubbing" aria-label="AI dubbing评估标注流程">
-        <span class="num">3</span>
-        <h3><span class="br">{</span>AI dubbing 评估标注流程<span class="br">}</span></h3>
-        <span class="media"><img src="./AI-dubbing评估标注流程-cropped.png" alt="AI dubbing 评估标注流程图" /></span>
-        <span class="go">Open project ↗</span>
-      </button>
-    </div>
-  </div>
-</section>
-
-<!-- 第四页：Tencent AI 写作项目 -->
-<section class="projects tencent" id="tencent" aria-label="Tencent AI writing projects">
-  <div class="proj-wrap">
-    <div class="proj-head">
-      <span class="page-mark">04 / PROJECTS</span>
-      <h2>Tencent</h2>
-      <p class="sub">AI 写作 · 提示词架构与产品形态 ✳</p>
+    <div id="index-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="index-title" hidden>
+      <button class="overlay-close" aria-label="Close work index">CLOSE ×</button>
+      <div class="index-header"><small>THE COMPLETE SHELF</small><h2 id="index-title">All projects<span>.</span></h2><p>Selected AI product work from Rednote and Tencent Docs.</p></div>
+      <div id="index-grid"></div>
     </div>
 
-    <div class="proj-grid two">
-      <button class="proj-card" type="button" data-proj="prompt71" aria-label="7+1 提示词架构">
-        <span class="num">1</span>
-        <h3><span class="br">{</span>7+1 提示词架构<span class="br">}</span></h3>
-        <span class="media">
-          <svg viewBox="0 0 1280 620" role="img" aria-label="7+1 提示词架构示意">
-            <g filter="url(#crayonSmooth)" font-family="'Xingkai SC','Kaiti SC',cursive" font-size="22">
-              <!-- 顶部标题 -->
-              <rect x="470" y="24" width="340" height="66" rx="16" fill="#F7C9D9" stroke="#2B2B2B" stroke-width="3.5"/>
-              <text x="640" y="67" text-anchor="middle" font-weight="700">7+1 提示词框架</text>
-              <!-- 主干竖线 -->
-              <path d="M640 90 L640 118" fill="none" stroke="#2B2B2B" stroke-width="3"/>
-              <!-- 第一排 4 模块：连通的横线 + 竖线 -->
-              <path d="M150 118 L1130 118 M150 118 L150 150 M476 118 L476 150 M803 118 L803 150 M1130 118 L1130 150"
-                    fill="none" stroke="#2B2B2B" stroke-width="3"/>
-              <rect x="50" y="150" width="200" height="60" rx="12" fill="#EAF3E4" stroke="#2B2B2B" stroke-width="3"/>
-              <text x="150" y="188" text-anchor="middle">人设</text>
-              <rect x="376" y="150" width="200" height="60" rx="12" fill="#DCEAF5" stroke="#2B2B2B" stroke-width="3"/>
-              <text x="476" y="188" text-anchor="middle">场景</text>
-              <rect x="703" y="150" width="200" height="60" rx="12" fill="#F6D77A" stroke="#2B2B2B" stroke-width="3"/>
-              <text x="803" y="188" text-anchor="middle">技能</text>
-              <rect x="1030" y="150" width="200" height="60" rx="12" fill="#EADFF2" stroke="#2B2B2B" stroke-width="3"/>
-              <text x="1130" y="188" text-anchor="middle">风格参数</text>
-              <!-- 第二排 3 模块：从主干汇合 -->
-              <path d="M640 210 L640 250 M313 250 L967 250 M313 250 L313 282 M640 250 L640 282 M967 250 L967 282"
-                    fill="none" stroke="#2B2B2B" stroke-width="3"/>
-              <rect x="213" y="282" width="200" height="60" rx="12" fill="#FCE3EC" stroke="#2B2B2B" stroke-width="3"/>
-              <text x="313" y="320" text-anchor="middle">叙事逻辑</text>
-              <rect x="540" y="282" width="200" height="60" rx="12" fill="#EAF3E4" stroke="#2B2B2B" stroke-width="3"/>
-              <text x="640" y="320" text-anchor="middle">行文结构</text>
-              <rect x="867" y="282" width="200" height="60" rx="12" fill="#DCEAF5" stroke="#2B2B2B" stroke-width="3"/>
-              <text x="967" y="320" text-anchor="middle">创作禁区</text>
-              <!-- +1 范文库：居中对齐主干 -->
-              <path d="M640 342 L640 380" fill="none" stroke="#2B2B2B" stroke-width="3"/>
-              <rect x="470" y="380" width="340" height="66" rx="14" fill="#F6D77A" stroke="#2B2B2B" stroke-width="3.5"/>
-              <text x="640" y="408" text-anchor="middle" font-weight="700">+1 Few-shot 范文库</text>
-              <text x="640" y="434" text-anchor="middle" font-size="17">清洗 · 打标 · 入库</text>
-              <!-- 输出 -->
-              <path d="M640 446 L640 482" fill="none" stroke="#2B2B2B" stroke-width="3"/>
-              <rect x="350" y="482" width="580" height="60" rx="14" fill="#fff" stroke="#2B2B2B" stroke-width="3"/>
-              <text x="640" y="520" text-anchor="middle" font-weight="700" fill="#C0396B">模块拼接 → 稳定可控的输出</text>
-            </g>
-          </svg>
-        </span>
-        <span class="go">Open project ↗</span>
-      </button>
-
-      <button class="proj-card" type="button" data-proj="pipeline" aria-label="AI写作助手">
-        <span class="num">2</span>
-        <h3><span class="br">{</span>AI写作助手<span class="br">}</span></h3>
-        <span class="media">
-          <svg viewBox="0 0 1280 620" role="img" aria-label="AI写作助手流程示意">
-            <g filter="url(#crayonSmooth)" font-family="'Xingkai SC','Kaiti SC',cursive" font-size="21">
-              <!-- 顶部 Skills 标注 -->
-              <text x="640" y="52" text-anchor="middle" font-size="24" font-weight="700">⭐ Skills 增强：文档解析 · 格式规范</text>
-              <path d="M640 66 L640 108" fill="none" stroke="#F59E0B" stroke-width="3"/>
-              <!-- 五个环节居中对齐在 y=150 -->
-              <rect x="60" y="108" width="180" height="76" rx="14" fill="#A9D6BB" stroke="#2B2B2B" stroke-width="3"/>
-              <text x="150" y="140" text-anchor="middle" font-weight="700">用户输入</text>
-              <text x="150" y="166" text-anchor="middle" font-size="17">一句话需求</text>
-              <rect x="290" y="108" width="180" height="76" rx="14" fill="#9FC7E2" stroke="#2B2B2B" stroke-width="3"/>
-              <text x="380" y="140" text-anchor="middle" font-weight="700">意图解析</text>
-              <text x="380" y="166" text-anchor="middle" font-size="17">需求结构化</text>
-              <rect x="520" y="108" width="200" height="76" rx="14" fill="#F6D77A" stroke="#2B2B2B" stroke-width="3"/>
-              <text x="620" y="140" text-anchor="middle" font-weight="700">⭐ 提示词拼接</text>
-              <text x="620" y="166" text-anchor="middle" font-size="17">五类组件匹配</text>
-              <rect x="770" y="108" width="180" height="76" rx="14" fill="#B7A2D6" stroke="#2B2B2B" stroke-width="3"/>
-              <text x="860" y="140" text-anchor="middle" font-weight="700">内容生成</text>
-              <text x="860" y="166" text-anchor="middle" font-size="17">+ 质量审查</text>
-              <rect x="1000" y="108" width="190" height="76" rx="14" fill="#F7C9D9" stroke="#2B2B2B" stroke-width="3"/>
-              <text x="1095" y="140" text-anchor="middle" font-weight="700">格式排版</text>
-              <text x="1095" y="166" text-anchor="middle" font-size="17">输出 .docx</text>
-              <!-- 水平箭头（对齐 y=146） -->
-              <path d="M240 146 L290 146 M470 146 L520 146 M720 146 L770 146 M950 146 L1000 146"
-                    fill="none" stroke="#2B2B2B" stroke-width="3.2"/>
-              <path d="M282 138 L292 146 L282 154 M512 138 L522 146 L512 154 M762 138 L772 146 L762 154 M992 138 L1002 146 L992 154"
-                    fill="none" stroke="#2B2B2B" stroke-width="2.8"/>
-              <!-- 反馈回路 -->
-              <path d="M1095 184 L1095 250 L620 250 L620 186" fill="none" stroke="#C0396B" stroke-width="2.8" stroke-dasharray="9 7"/>
-              <text x="860" y="278" text-anchor="middle" font-size="18" fill="#C0396B">不满意 → 再写一篇 / 回退修正</text>
-              <!-- 底部说明，从回路竖线连续下来 -->
-              <path d="M620 250 L620 340" fill="none" stroke="#2B2B2B" stroke-width="3"/>
-              <rect x="300" y="340" width="680" height="72" rx="16" fill="#fff" stroke="#2B2B2B" stroke-width="3"/>
-              <text x="640" y="370" text-anchor="middle" font-size="22" font-weight="700">抽卡式交互</text>
-              <text x="640" y="398" text-anchor="middle" font-size="18" fill="#7a5866">一句话需求 → 排版好的完整文档</text>
-            </g>
-          </svg>
-        </span>
-        <span class="go">Open project ↗</span>
-      </button>
-    </div>
-  </div>
-</section>
-
-<!-- 第五页：Dreams / Goals -->
-<section class="dreams" id="dreams" aria-label="Dreams and goals">
-  <div class="dreams-wrap">
-    <div class="dreams-head">
-      <span class="page-mark">05 / DREAMS</span>
-      <h2 class="collage-title" aria-label="Dream Future">
-        <span class="cl">D</span><span class="cl">r</span><span class="cl">e</span><span class="cl">a</span><span class="cl">m</span><span class="cl sp"></span>
-        <span class="cl">F</span><span class="cl">u</span><span class="cl">t</span><span class="cl">u</span><span class="cl">r</span><span class="cl">e</span>
-      </h2>
-      <span class="collage-mark" aria-hidden="true">✳ ☆</span>
+    <div id="reel-overlay" class="overlay reel-overlay" role="dialog" aria-modal="true" aria-label="Video" hidden>
+      <button class="overlay-close" aria-label="Close video">CLOSE ×</button>
+      <div class="reel-player"><img id="reel-overlay-image" alt="Personal video placeholder" /><div class="reel-scan"></div><div class="reel-playing"><span></span> VIDEO PLACEHOLDER · YOUR EDIT GOES HERE</div></div>
     </div>
 
-    <div class="dreams-stage">
-      <!-- 涂鸦装饰：星星 / 爱心 / 月亮 -->
-      <span class="dream-doodle dst1" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 3 Q22 16 37 20 Q22 24 20 37 Q18 24 3 20 Q18 16 20 3Z" fill="#F6D77A" stroke="#2B2B2B" stroke-width="2.6" stroke-linejoin="round"/></svg></span>
-      <span class="dream-doodle dst2" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 5 Q22 17 35 20 Q22 23 20 35 Q19 23 5 20 Q19 17 20 5Z" fill="#FFFEFC" stroke="#2B2B2B" stroke-width="2.6" stroke-linejoin="round"/></svg></span>
-      <span class="dream-doodle dst3" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 3 Q22 16 37 20 Q22 24 20 37 Q18 24 3 20 Q18 16 20 3Z" fill="#B7A2D6" stroke="#2B2B2B" stroke-width="2.6" stroke-linejoin="round"/></svg></span>
-      <span class="dream-doodle dht1" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 34 C6 25 5 15 11 11 C16 8 20 12 20 15 C20 12 24 8 29 11 C35 15 34 25 20 34Z" fill="#F7C9D9" stroke="#2B2B2B" stroke-width="2.6" stroke-linejoin="round"/></svg></span>
-      <span class="dream-doodle dmo1" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M25 4 A16 16 0 1 0 36 27 A13 13 0 1 1 25 4Z" fill="#F6D77A" stroke="#2B2B2B" stroke-width="2.6" stroke-linejoin="round"/></svg></span>
-      <span class="dream-doodle dmo2" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M25 4 A16 16 0 1 0 36 27 A13 13 0 1 1 25 4Z" fill="#FFF" stroke="#2B2B2B" stroke-width="2.6" stroke-linejoin="round"/></svg></span>
-
-      <div class="dream-avatar">
-        <img src="./ip-avatar-cutout.png" alt="Joy 的 QQ 人形象" />
-      </div>
-
-      <!-- 上：粉色蜡笔涂抹椭圆 -->
-      <button class="goal-card gc1" type="button" data-goal="1" data-reveal="1">
-        <svg class="blob" viewBox="0 0 330 160" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M46 22 Q120 -2 214 12 Q306 24 322 70 Q334 112 275 140 Q196 168 108 148 Q18 130 8 84 Q2 46 46 22Z" fill="#F7C9D9" opacity=".82"/>
-          <path d="M44 20 Q118 -4 212 12 Q304 22 320 70" fill="none" stroke="#E58FB0" stroke-width="5" stroke-linecap="round" opacity=".7"/>
-          <path d="M14 92 Q22 132 106 146" fill="none" stroke="#E58FB0" stroke-width="4" stroke-linecap="round" opacity=".55"/>
-          <path d="M250 138 q18 8 34 -6" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>
-        </svg>
-        <h3>To global</h3>
-        <p>Go forward, go abroad</p>
-      </button>
-
-      <!-- 左：紫色不规则手绘圈 -->
-      <button class="goal-card gc2" type="button" data-goal="2" data-reveal="2">
-        <svg class="blob" viewBox="0 0 300 176" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M38 30 Q86 -6 176 8 Q262 14 292 58 Q308 96 268 140 Q204 178 112 160 Q26 150 10 104 Q0 62 38 30Z" fill="#E7DCF2" opacity=".9"/>
-          <path d="M36 34 Q90 -2 174 10 Q258 16 288 58" fill="none" stroke="#B7A2D6" stroke-width="5" stroke-linecap="round"/>
-          <path d="M14 112 Q30 158 116 164" fill="none" stroke="#B7A2D6" stroke-width="4.5" stroke-linecap="round" opacity=".85"/>
-          <path d="M272 124 q10 12 -4 22" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85"/>
-        </svg>
-        <h3>For content</h3>
-        <p>Be colorful, be creative</p>
-      </button>
-
-      <!-- 右：黄色撕纸便利贴 -->
-      <button class="goal-card gc3" type="button" data-goal="3" data-reveal="3">
-        <svg class="blob" viewBox="0 0 310 168" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M12 16 L54 10 L96 16 L142 8 L188 15 L232 9 L298 14 L304 52 L298 92 L305 132 L296 158 L250 152 L204 160 L156 152 L108 159 L60 151 L14 157 L8 118 L14 76 L7 40Z" fill="#FBE9A8" opacity=".92"/>
-          <path d="M14 18 L52 12 L14 40 L8 78" fill="none" stroke="#EBCB6A" stroke-width="3" stroke-linecap="round" opacity=".8"/>
-          <path d="M298 14 L304 52 L298 92 L305 132" fill="none" stroke="#EBCB6A" stroke-width="3" stroke-linecap="round" opacity=".8"/>
-          <path d="M120 156 q40 6 78 -2" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>
-        </svg>
-        <h3>With AI</h3>
-        <p>Stay hungry, stay foolish</p>
-      </button>
-    </div>
-  </div>
-</section>
-</div><!-- /.page-flow -->
-
-<canvas id="fxCanvas" aria-hidden="true"></canvas>
-
-<!-- 简历弹窗：占据屏幕的卡片，点空白关闭 -->
-<div class="cv-modal" id="cvModal" role="dialog" aria-modal="true" aria-label="Resume">
-  <div class="cv-sheet" role="document">
-    <button class="cv-close" type="button" aria-label="Close">×</button>
-    <img class="cv-frame" src="./resume-preview.png" alt="陈之玉 产品经理 简历" />
-  </div>
-</div>
-
-<!-- 跟随鼠标动效运行时 + 初始化（资源来自 ip-motion-web 文件夹） -->
-<script src="./ip-motion-web/frame-scrub.js"></script>
-<script>
-(function(){
-  var el = document.getElementById('ipSprite');
-  if(!el || !window.OilMotion) return;
-  var spriteRender = window.OilMotion.createCssSpriteRenderer(el, 5, 5);
-  // 图集只有 24 帧（第 25 格是空白）。运行时四舍五入偶尔会得到帧号 24，
-  // 这里对 24 取模回绕到 0，避免切到空白帧导致角色“消失”。
-  var render = function(frame){ spriteRender(((frame % 24) + 24) % 24); };
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var animator = window.OilMotion.createFrameAnimator({
-    frameCount: 24,
-    circular: true,
-    initialFrame: 0,
-    smoothTime: 0.09,
-    maxSpeed: 24 * 2.2,
-    reducedMotion: reduce,
-    render: render
-  });
-  window.addEventListener('pointermove', function(e){
-    var r = el.getBoundingClientRect();
-    animator.setDirection(
-      e.clientX - (r.left + r.width / 2),
-      e.clientY - (r.top + r.height / 2)
-    );
-  }, {passive:true});
-})();
-</script>
-
-<!-- 第二页交互：翻页 + 文案/雷达切换 + 下翻导航 -->
-<script>
-(function(){
-  var redEl = document.getElementById('cardRed');
-  var tenEl = document.getElementById('cardTencent');
-  if(!redEl || !tenEl) return;
-
-  var DATA = {
-    red:     { job:'Rednote AI PM',     co:'Red note',    identity:'Rednote Translation Lead', dates:'2026.6 – 2026.11', name:'Rednote' },
-    tencent: { job:'Tencent Doc AI PM', co:'Tencent Doc', identity:'AI Writing Lead',          dates:'2026.1 – 2026.5',  name:'Tencent Doc' }
-  };
-  var cards = { red:redEl, tencent:tenEl };
-  var FRONT_T = 'translate(-50%,-50%) translateY(-12px) rotate(-1.2deg)';
-  var BACK_T  = 'translate(-50%,-50%) translateY(58px) rotate(1.5deg) scale(.94)';
-  var front = 'red';
-  var busy = false;
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  function applyStatic(){
-    Object.keys(cards).forEach(function(k){
-      var el = cards[k], isFront = (k === front);
-      el.style.transform = isFront ? FRONT_T : BACK_T;
-      el.style.zIndex    = isFront ? 3 : 2;
-      el.style.opacity   = isFront ? 1 : .98;
-      el.classList.toggle('is-front', isFront);
-      el.classList.toggle('is-back', !isFront);
-    });
-  }
-  function updateInfo(){
-    var d = DATA[front];
-    document.getElementById('infoJob').textContent      = 'Job · ' + d.job;
-    document.getElementById('infoCo').textContent       = d.co;
-    document.getElementById('infoIdentity').textContent = d.identity;
-    document.getElementById('infoDates').textContent    = d.dates;
-    document.getElementById('radarRed').classList.toggle('active', front === 'red');
-    document.getElementById('radarTencent').classList.toggle('active', front === 'tencent');
-  }
-  function flip(){
-    if(busy) return;
-    var next = (front === 'red') ? 'tencent' : 'red';
-    if(reduce){
-      front = next; applyStatic(); updateInfo(); return;
-    }
-    busy = true;
-    var outgoing = cards[front], incoming = cards[next];
-    incoming.style.zIndex = 4;
-    var opt = {duration:880, easing:'cubic-bezier(.55,.06,.3,1)', fill:'forwards'};
-    var a1 = outgoing.animate([
-      {transform:FRONT_T, opacity:1, offset:0},
-      {transform:'translate(-50%,-50%) translateY(-48px) rotateX(-82deg) rotate(-1.2deg)', opacity:.85, offset:.5},
-      {transform:BACK_T, opacity:.98, offset:1}
-    ], opt);
-    var a2 = incoming.animate([
-      {transform:BACK_T, opacity:.98, offset:0},
-      {transform:'translate(-50%,-50%) translateY(18px) rotateX(80deg) rotate(1.5deg) scale(.98)', opacity:.95, offset:.5},
-      {transform:FRONT_T, opacity:1, offset:1}
-    ], opt);
-    // 用定时器提交最终状态：不依赖动画 finished Promise，避免个别环境不 resolve 导致卡死
-    setTimeout(function(){
-      front = next;
-      applyStatic();
-      try { a1.cancel(); a2.cancel(); } catch(err) {}
-      updateInfo();
-      busy = false;
-    }, 900);
-  }
-
-  document.getElementById('flipBtn').addEventListener('click', flip);
-  redEl.addEventListener('click', flip);
-  tenEl.addEventListener('click', flip);
-
-  // 卡片内的“View details”：Rednote / Tencent 各跳到对应项目导航页
-  Array.prototype.forEach.call(document.querySelectorAll('[data-view]'), function(btn){
-    btn.addEventListener('click', function(e){
-      e.stopPropagation();
-      var key = btn.getAttribute('data-view');
-      if(key === 'red'){
-        var proj = document.getElementById('projects');
-        if(proj) proj.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'start'});
-      } else {
-        var tc = document.getElementById('tencent');
-        if(tc) tc.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'start'});
-      }
-    });
-  });
-
-  // 第一页：Resume 卡片 → 弹出简历 PDF 卡片；Dreams 卡片 → 对应页面
-  var cvCard = document.querySelector('[data-card="cv"]');
-  var cvModal = document.getElementById('cvModal');
-  function openCv(){ if(cvModal){ cvModal.classList.add('open'); document.body.classList.add('modal-open'); } }
-  function closeCv(){ if(cvModal){ cvModal.classList.remove('open'); document.body.classList.remove('modal-open'); } }
-  if(cvCard) cvCard.addEventListener('click', openCv);
-  if(cvModal){
-    // 点遮罩空白处关闭；点卡片本身不关闭
-    cvModal.addEventListener('click', function(e){ if(e.target === cvModal) closeCv(); });
-    var cvClose = cvModal.querySelector('.cv-close');
-    if(cvClose) cvClose.addEventListener('click', closeCv);
-  }
-  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeCv(); });
-  var dreamCard = document.querySelector('[data-card="dream"]');
-  if(dreamCard) dreamCard.addEventListener('click', function(e){
-    if(e) e.preventDefault();
-    var t = document.getElementById('dreams');
-    if(t) t.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'start'});
-  });
-
-  // 第三页：项目卡片 → 对应详情页
-  var PROJ_URL = {
-    language:'./project-source-language-demo.html',
-    image:'./project-image-translation-demo.html',
-    dubbing:'./project-ai-dubbing-demo.html',
-    prompt71:'./project-prompt-71.html',
-    pipeline:'./project-prompt-pipeline.html',
-    product:'./project-product-demo.html'
-  };
-  Object.keys(PROJ_URL).forEach(function(key){
-    var card = document.querySelector('[data-proj="' + key + '"]');
-    if(card) card.addEventListener('click', function(){ window.location.href = PROJ_URL[key]; });
-  });
-
-  // 第三页：卡片进入动画
-  var projCards = document.querySelectorAll('.proj-card');
-  if('IntersectionObserver' in window){
-    var po = new IntersectionObserver(function(entries){
-      entries.forEach(function(en){
-        if(en.isIntersecting){
-          var i = Array.prototype.indexOf.call(projCards, en.target);
-          setTimeout(function(){ en.target.classList.add('in'); }, reduce ? 0 : i * 130);
-          po.unobserve(en.target);
-        }
-      });
-    }, {threshold:.18});
-    Array.prototype.forEach.call(projCards, function(c){ po.observe(c); });
-  } else {
-    Array.prototype.forEach.call(projCards, function(c){ c.classList.add('in'); });
-  }
-  // 首页 Internships 卡片 / 下翻提示 → 平滑滚动到第二页
-  function toSection(e){
-    if(e) e.preventDefault();
-    var target = document.getElementById('internships');
-    if(target) target.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'start'});
-  }
-  var internCard = document.querySelector('.card-intern');
-  if(internCard) internCard.addEventListener('click', toSection);
-  var hint = document.getElementById('scrollHint');
-  if(hint){
-    hint.addEventListener('click', toSection);
-    hint.addEventListener('keydown', function(e){ if(e.key==='Enter' || e.key===' '){ toSection(e); } });
-  }
-
-  // ===== 第四页 Dreams：滚动错峰渐入 / 点击礼花 / 鼠标小心心 =====
-  var dreamEls = Array.prototype.slice.call(document.querySelectorAll('.dream-avatar,.goal-card'));
-  var dreamsSec = document.getElementById('dreams');
-  if(dreamEls.length){
-    function revealDream(el){
-      if(el.classList.contains('in')) return;
-      var d = parseInt(el.getAttribute('data-reveal') || '0', 10);
-      setTimeout(function(){ el.classList.add('in'); }, reduce ? 0 : d * 130);
-    }
-    // 兜底：按视口位置判断，保证任何环境（含无 IO / headless）都能触发
-    function revealByViewport(){
-      dreamEls.forEach(function(el){
-        if(el.classList.contains('in')) return;
-        var r = el.getBoundingClientRect();
-        if(r.top < window.innerHeight * .9 && r.bottom > 0) revealDream(el);
-      });
-    }
-    if('IntersectionObserver' in window){
-      var dro = new IntersectionObserver(function(entries){
-        entries.forEach(function(en){
-          if(en.isIntersecting){ revealDream(en.target); dro.unobserve(en.target); }
-        });
-      }, {threshold:.2});
-      dreamEls.forEach(function(el){ dro.observe(el); });
-      window.addEventListener('scroll', revealByViewport, {passive:true});
-      revealByViewport();
-    } else {
-      window.addEventListener('scroll', revealByViewport, {passive:true});
-      revealByViewport();
-    }
-  }
-  // 点击目标卡 → 手绘风小礼花（Canvas 粒子）
-  var fx = document.getElementById('fxCanvas');
-  var ctx = fx ? fx.getContext('2d') : null;
-  var confetti = [], confettiRAF = null;
-  function sizeFx(){ if(fx){ fx.width = window.innerWidth; fx.height = window.innerHeight; } }
-  if(fx){ sizeFx(); window.addEventListener('resize', sizeFx); }
-  var CONFETTI_COLORS = ['#F7C9D9','#F6D77A','#B7A2D6','#9FC7E2','#A9D6BB','#EA9FBB'];
-  function burst(x, y){
-    if(!ctx) return;
-    for(var i=0;i<40;i++){
-      confetti.push({
-        x:x, y:y,
-        vx:(Math.random()-.5)*10, vy:-Math.random()*9-3,
-        g:.18+Math.random()*.14,
-        size:5+Math.random()*7,
-        color:CONFETTI_COLORS[i % CONFETTI_COLORS.length],
-        rot:Math.random()*6.28, vr:(Math.random()-.5)*.3,
-        life:1, shape:i%3
-      });
-    }
-    if(!confettiRAF) confettiRAF = requestAnimationFrame(drawConfetti);
-  }
-  function drawConfetti(){
-    ctx.clearRect(0,0,fx.width,fx.height);
-    confetti = confetti.filter(function(p){
-      p.x += p.vx; p.y += p.vy; p.vy += p.g; p.rot += p.vr; p.life -= .011;
-      if(p.life<=0 || p.y>fx.height+40) return false;
-      ctx.save();
-      ctx.globalAlpha = Math.max(0,p.life);
-      ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.fillStyle = p.color;
-      if(p.shape===0){
-        ctx.beginPath(); ctx.arc(0,0,p.size/2,0,Math.PI*2); ctx.fill();
-      } else if(p.shape===1){
-        ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*.65);
-      } else {
-        ctx.beginPath();
-        for(var k=0;k<5;k++){
-          var a = k*1.2566 - 1.57, b = a + .628;
-          ctx.lineTo(Math.cos(a)*p.size, Math.sin(a)*p.size);
-          ctx.lineTo(Math.cos(b)*p.size*.45, Math.sin(b)*p.size*.45);
-        }
-        ctx.fill();
-      }
-      ctx.restore();
-      return true;
-    });
-    if(confetti.length) confettiRAF = requestAnimationFrame(drawConfetti);
-    else { confettiRAF = null; ctx.clearRect(0,0,fx.width,fx.height); }
-  }
-  Array.prototype.forEach.call(document.querySelectorAll('.goal-card'), function(card){
-    card.addEventListener('click', function(){
-      var r = card.getBoundingClientRect();
-      burst(r.left + r.width/2, r.top + r.height/2);
-    });
-  });
-  // 鼠标轨迹：Dreams 页小心心，其他区域黄色小星星（仅精确指针设备）
-  if(!matchMedia('(pointer:coarse)').matches){
-    function spawnTrail(cls, text, x, y, ttl){
-      var el = document.createElement('span');
-      el.className = cls; el.textContent = text;
-      el.style.left = x + 'px'; el.style.top = y + 'px';
-      document.body.appendChild(el);
-      setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, ttl);
-    }
-    var lastStar = 0;
-    document.addEventListener('mousemove', function(e){
-      if(reduce) return;
-      // 在 Dreams 区域内交给下方的心心处理
-      if(dreamsSec && dreamsSec.contains(e.target)) return;
-      var now = Date.now();
-      if(now - lastStar < 110) return;
-      lastStar = now;
-      spawnTrail('trail-star', '✦', e.clientX, e.clientY, 1050);
-    }, {passive:true});
-    var lastHeart = 0;
-    if(dreamsSec){
-      dreamsSec.addEventListener('mousemove', function(e){
-        if(reduce) return;
-        var now = Date.now();
-        if(now - lastHeart < 95) return;
-        lastHeart = now;
-        spawnTrail('trail-heart', '♥', e.clientX, e.clientY, 1000);
-      });
-    }
-  }
-
-  applyStatic();
-  updateInfo();
-})();
-</script>
-</body>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
 </html>
