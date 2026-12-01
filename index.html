@@ -25,11 +25,11 @@
           <span class="brand-sub">Planet</span>
         </button>
         <nav class="top-nav" aria-label="Main navigation">
-          <button class="nav-jump" data-scene="2" data-nav="video">VIDEO</button>
-          <button class="nav-jump" data-scene="5" data-nav="self">SELF</button>
-          <button class="nav-jump" data-scene="6" data-nav="work">WORK</button>
-          <button class="nav-jump" data-scene="7" data-nav="play">PLAY</button>
-          <button class="nav-jump" data-scene="8" data-nav="contact">CONTACT</button>
+          <button class="nav-jump" data-scene="2" data-nav="key">KEY</button>
+          <button class="nav-jump" data-scene="4" data-nav="self">SELF</button>
+          <button class="nav-jump" data-scene="5" data-nav="work">WORK</button>
+          <button class="nav-jump" data-scene="6" data-nav="play">PLAY</button>
+          <button class="nav-jump" data-scene="7" data-nav="contact">CONTACT</button>
         </nav>
       </header>
 
@@ -53,20 +53,7 @@
           <div class="scene-note">CURIOSITY, CLARITY &amp; A HUMAN POINT OF VIEW.</div>
         </section>
 
-        <section class="scene-ui" data-ui="2" aria-label="Video">
-          <div class="reel-sticker">VIDEO <span>2026</span><small>AI FILM · 16:9</small></div>
-          <button class="reel-frame" id="play-reel" aria-label="Play video">
-            <img id="reel-image" alt="Personal video placeholder" />
-            <span class="reel-meta top-left">JOY.EXE</span>
-            <span class="reel-meta top-right">A STUDY IN CURIOSITY</span>
-            <span class="reel-caption">MOVING<br /><b>IDEAS.</b></span>
-            <span class="play-button"><i></i></span>
-          </button>
-          <button class="explore-more nav-jump" data-scene="6">Explore more work <span>→</span></button>
-          <div class="reel-edition"><small>VIDEO</small><em>Selected clips &amp; experiments</em></div>
-        </section>
-
-        <section class="scene-ui" data-ui="3" aria-label="Keywords">
+        <section class="scene-ui" data-ui="2" aria-label="Keywords">
           <div class="craft-labels" aria-label="My product approach">
             <div class="craft-item craft-observe">
               <button type="button" class="craft-word" aria-describedby="observe-tip">OBSERVE</button>
@@ -92,14 +79,14 @@
           <div class="keep-going"><span class="mouse-icon"></span><b>SCROLL TO KEEP GOING</b><small>or use ↓ · the menu jumps anywhere</small></div>
         </section>
 
-        <section class="scene-ui taste-ui" data-ui="4" aria-label="Taste">
+        <section class="scene-ui taste-ui" data-ui="3" aria-label="Taste">
           <h2 class="taste-title"><em>All</em> DONE</h2>
           <div class="taste-subtitle"><small>WITH</small><strong>Taste.</strong></div>
           <div class="taste-instruction">GRAB THE SHAKER · SPRINKLE ANYWHERE ↓</div>
           <button id="clear-salt">CLEAR SALT</button>
         </section>
 
-        <section class="scene-ui studio-ui" data-ui="5" aria-label="Myself">
+        <section class="scene-ui studio-ui" data-ui="4" aria-label="Myself">
           <div class="section-heading myself-heading">
             <small>MYSELF · NINE LITTLE CHAPTERS</small>
             <h2>Life, in <em>color.</em></h2>
@@ -119,41 +106,54 @@
           <div class="myself-hint">DRAG · CLICK A PHOTO · USE ← →</div>
         </section>
 
-        <section class="scene-ui work-ui" data-ui="6" aria-label="Selected work">
-          <div class="section-heading work-heading"><small>DRAG TO BROWSE · CLICK A PROJECT TO OPEN</small><h2>Selected<br />work</h2></div>
-          <div class="filter-tabs" aria-label="Internship projects"><span>REDNOTE · 04</span><span>TENCENT DOCS · 03</span></div>
-          <div id="work-carousel" class="work-carousel"></div>
+        <section class="scene-ui work-ui" data-ui="5" aria-label="Selected work">
+          <div class="section-heading work-heading"><small>SIX PROJECTS · TWO INTERNSHIPS · ONE CURIOUS MIND</small><h2>Selected<br /><em>work.</em></h2><p>AI product cases from Rednote and Tencent Docs.</p></div>
+          <div class="filter-tabs" aria-label="Internship projects"><span>REDNOTE · 04</span><span>TENCENT DOCS · 02</span></div>
+          <div id="work-carousel" class="work-carousel" role="region" aria-label="Six interactive project books"></div>
+          <div id="work-tooltip" role="status" aria-live="polite"></div>
+          <div class="work-hint">DRAG TO THROW · DRAG SPACE TO SPIN · CLICK TO OPEN</div>
           <div class="project-controller">
             <button id="work-prev" aria-label="Previous project">‹</button>
-            <span id="work-current">Project 01 · 2026</span>
+            <span id="work-current">01 / 06 · REDNOTE</span>
             <button id="work-next" aria-label="Next project">›</button>
             <button id="work-open">OPEN</button>
-            <button id="all-work" class="pink">ALL PROJECTS (<span>07</span>)</button>
+            <button id="all-work" class="pink" aria-pressed="false">ALL PROJECTS (<span>06</span>)</button>
           </div>
         </section>
 
-        <section class="scene-ui play-ui" data-ui="7" aria-label="Playground">
+        <section class="scene-ui play-ui" data-ui="6" aria-label="Playground">
           <div class="section-heading play-heading"><small>VIBE CODING · SMALL TOOLS, BUILT TO LEARN</small><h2>Playground</h2></div>
-          <article class="play-info">
-            <h2>DESKTODO</h2>
-            <h3>A tiny to-do list that stays within reach.</h3>
-            <p>A macOS desktop widget for quick capture, focus timers and gentle reminders, built with Electron and JavaScript.</p>
-            <div class="tags"><span>VIBE CODING</span><span>DESKTOP APP</span><span>PRODUCTIVITY</span></div>
-            <div class="play-actions"><button id="desktodo-guide" class="pink">READ THE GUIDE ↗</button><button id="desktodo-github">GITHUB ↗</button></div>
-            <small>VIBE CODING · BUILT WITH CURIOSITY</small>
-          </article>
+          <div class="play-projects" aria-label="Playground projects">
+            <article class="play-info">
+              <h2>DESKTODO</h2>
+              <h3>A tiny to-do list that stays within reach.</h3>
+              <p>A macOS desktop widget for quick capture, focus timers and gentle reminders, built with Electron and JavaScript.</p>
+              <div class="tags"><span>VIBE CODING</span><span>DESKTOP APP</span><span>PRODUCTIVITY</span></div>
+              <div class="play-actions"><button id="desktodo-guide" class="pink">READ THE GUIDE ↗</button><button id="desktodo-github">GITHUB ↗</button></div>
+              <small>BUILD 01 · VIBE CODING · BUILT WITH CURIOSITY</small>
+            </article>
+            <article class="play-info plti-info">
+              <h2>PLTI</h2>
+              <h3>Which philosopher do your thoughts reflect?</h3>
+              <p>A bilingual philosophy quiz with quick 24-question and in-depth 48-question paths, connecting your answers with nine thinkers.</p>
+              <div class="tags"><span>INTERACTIVE QUIZ</span><span>BILINGUAL</span><span>WEB EXPERIENCE</span></div>
+              <div class="play-actions"><a href="https://plti-philosophy.pages.dev/" target="_blank" rel="noopener noreferrer">TRY PLTI ↗</a></div>
+              <small>BUILD 02 · PLTI — PHILOSOPHY</small>
+            </article>
+          </div>
         </section>
 
-        <section class="scene-ui contact-ui" data-ui="8" aria-label="Contact">
+        <section class="scene-ui contact-ui" data-ui="7" aria-label="Contact">
           <div class="contact-copy">
             <h2>Say<br /><em>hello.</em></h2>
             <h3>Have a question, an idea, or something worth making? Write to me.</h3>
-            <div class="contact-row"><span>EMAIL</span><b id="email-text">Email coming soon</b><button id="copy-email" disabled>SOON</button></div>
+            <div class="contact-row"><span>EMAIL</span><b id="email-text">czyorange0414@163.com</b><button id="copy-email">COPY</button></div>
             <div class="contact-row"><span>GITHUB</span><b>dragon2147483647-cell</b><button id="github-action">OPEN ↗</button></div>
-            <div class="contact-row"><span>RESUME</span><b>AI Product Manager · PDF</b><button id="resume-action">SOON</button></div>
+            <div class="contact-row"><span>RED</span><b>Xiaohongshu / 小红书</b><a id="xiaohongshu-action" href="https://www.xiaohongshu.com/user/profile/62bed8f5000000001902a14d" target="_blank" rel="noopener noreferrer" aria-label="Open Joy's Xiaohongshu profile in a new tab">OPEN ↗</a></div>
+            <div class="contact-row"><span>RESUME</span><b>AI Product Manager · PDF</b><a id="resume-action" href="./src/assets/chen-zhiyu-ai-product-manager.pdf" target="_blank" rel="noopener" aria-label="Open Joy's resume PDF in a new tab">OPEN ↗</a></div>
             <small>AI PRODUCT MANAGER · ALWAYS CURIOUS</small>
           </div>
-          <button id="write-now" class="write-now">SAY<br />HI</button>
+          <a id="write-now" class="write-now" href="mailto:czyorange0414@163.com">SAY<br />HI</a>
           <div class="contact-paper-label"><b>WRITE ME ANYTHING</b><em>and a curious human will read it.*</em><span>CONTENTS: 1 PAD · 1 PENCIL · 1 REAL HUMAN*</span></div>
         </section>
       </main>
@@ -166,27 +166,22 @@
     </div>
 
     <div id="scroller" aria-label="Scroll through the experience">
-      <section aria-label="Joy's Planet"></section><section aria-label="AI products"></section><section aria-label="Video"></section><section aria-label="Keywords"></section><section aria-label="Taste"></section><section aria-label="Myself"></section><section aria-label="Selected work"></section><section aria-label="Playground"></section><section aria-label="Contact"></section>
+      <section aria-label="Joy's Planet"></section><section aria-label="AI products"></section><section aria-label="Keywords"></section><section aria-label="Taste"></section><section aria-label="Myself"></section><section aria-label="Selected work"></section><section aria-label="Playground"></section><section aria-label="Contact"></section>
     </div>
 
-    <div id="project-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden>
+    <div id="project-overlay" class="overlay work-detail-overlay" role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden>
       <button class="overlay-close" aria-label="Close project">CLOSE ×</button>
-      <div class="detail-index">AI PRODUCT WORK / <span id="detail-number">01</span></div>
-      <div class="detail-layout">
-        <div class="detail-visual"><img id="detail-image" alt="" /></div>
-        <article class="detail-copy"><small id="detail-year">2026</small><h2 id="detail-title"></h2><h3 id="detail-tagline"></h3><p id="detail-description"></p><div id="detail-tags" class="tags"></div><div class="detail-credits"><span>FOCUS</span><b>AI Product · Evaluation · Prototyping</b><span>TYPE</span><b>Internship project</b></div><div class="detail-nav"><button id="detail-prev">← PREVIOUS</button><button id="detail-next">NEXT →</button></div></article>
+      <div class="detail-index">AI PRODUCT WORK / <span id="detail-number">01</span> — <span id="detail-count">06</span></div>
+      <h2 id="detail-title" class="sr-only"></h2>
+      <div class="detail-reader">
+        <div id="detail-book" class="detail-book" role="region" aria-label="Project book" aria-live="polite"></div>
+        <div class="reader-controls">
+          <button id="detail-prev">← PREVIOUS PAGE</button>
+          <span id="detail-page">PAGES 01–02 / 06</span>
+          <button id="detail-next">NEXT PAGE →</button>
+        </div>
+        <div class="reader-hint">CLICK A PAGE OR USE ← → TO TURN</div>
       </div>
-    </div>
-
-    <div id="index-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="index-title" hidden>
-      <button class="overlay-close" aria-label="Close work index">CLOSE ×</button>
-      <div class="index-header"><small>THE COMPLETE SHELF</small><h2 id="index-title">All projects<span>.</span></h2><p>Selected AI product work from Rednote and Tencent Docs.</p></div>
-      <div id="index-grid"></div>
-    </div>
-
-    <div id="reel-overlay" class="overlay reel-overlay" role="dialog" aria-modal="true" aria-label="Video" hidden>
-      <button class="overlay-close" aria-label="Close video">CLOSE ×</button>
-      <div class="reel-player"><img id="reel-overlay-image" alt="Personal video placeholder" /><div class="reel-scan"></div><div class="reel-playing"><span></span> VIDEO PLACEHOLDER · YOUR EDIT GOES HERE</div></div>
     </div>
 
     <div id="toast" role="status" aria-live="polite"></div>

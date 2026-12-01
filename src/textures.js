@@ -44,53 +44,6 @@ export function paperTexture(color, label = 'JOY') {
   return texture(element);
 }
 
-export function makeFilmStill() {
-  const [element, ctx] = canvas(1400, 850);
-  const gradient = ctx.createLinearGradient(0, 0, 0, 850);
-  gradient.addColorStop(0, '#b9b9b5');
-  gradient.addColorStop(.55, '#777975');
-  gradient.addColorStop(1, '#c7c7c2');
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, 1400, 850);
-  ctx.fillStyle = '#333';
-  ctx.fillRect(0, 630, 1400, 220);
-  ctx.fillStyle = '#d4d4ce';
-  ctx.beginPath(); ctx.moveTo(0, 610); ctx.lineTo(1400, 520); ctx.lineTo(1400, 680); ctx.lineTo(0, 790); ctx.fill();
-  for (let i = 0; i < 9; i++) {
-    const x = i * 185 - 30;
-    ctx.strokeStyle = '#3d3d3a'; ctx.lineWidth = 15;
-    ctx.beginPath(); ctx.moveTo(x + 80, 560); ctx.lineTo(x + 95, 100); ctx.stroke();
-    ctx.fillStyle = i % 2 ? '#50514c' : '#61625d';
-    for (let j = 0; j < 30; j++) {
-      ctx.beginPath(); ctx.arc(x + 90 + (Math.random() - .5) * 190, 80 + Math.random() * 260, 25 + Math.random() * 45, 0, Math.PI * 2); ctx.fill();
-    }
-  }
-  for (let i = 0; i < 5; i++) {
-    const x = 900 + i * 125;
-    const y = 520 - i * 10;
-    ctx.fillStyle = '#b9b9b4'; ctx.fillRect(x, y, 110, 65);
-    ctx.fillStyle = '#333'; ctx.fillRect(x + 10, y + 10, 42, 25);
-    ctx.beginPath(); ctx.arc(x + 25, y + 67, 14, 0, Math.PI * 2); ctx.arc(x + 88, y + 67, 14, 0, Math.PI * 2); ctx.fill();
-  }
-  ctx.fillStyle = '#20211f';
-  ctx.beginPath(); ctx.ellipse(625, 298, 104, 128, -.08, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#b7b6b0';
-  ctx.beginPath(); ctx.ellipse(640, 335, 82, 100, -.08, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#222';
-  ctx.beginPath(); ctx.arc(625, 230, 108, Math.PI, Math.PI * 2); ctx.lineTo(730, 340); ctx.lineTo(685, 260); ctx.lineTo(570, 345); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#171816';
-  ctx.beginPath(); ctx.arc(600, 338, 7, 0, Math.PI * 2); ctx.arc(670, 330, 7, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#444'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(620, 390); ctx.quadraticCurveTo(645, 402, 666, 382); ctx.stroke();
-  ctx.fillStyle = '#deded8'; ctx.beginPath(); ctx.moveTo(470, 490); ctx.quadraticCurveTo(630, 410, 785, 485); ctx.lineTo(870, 850); ctx.lineTo(355, 850); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#353633'; ctx.beginPath(); ctx.moveTo(470, 490); ctx.lineTo(555, 462); ctx.lineTo(520, 850); ctx.lineTo(355, 850); ctx.closePath(); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(710, 462); ctx.lineTo(785, 485); ctx.lineTo(870, 850); ctx.lineTo(740, 850); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = '#555'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(633, 685, 76, 0, Math.PI * 2); ctx.stroke();
-  ctx.font = 'italic 34px Georgia'; ctx.fillStyle = '#555'; ctx.fillText('stay curious', 550, 785);
-  ctx.globalAlpha = .12;
-  for (let i = 0; i < 9000; i++) { ctx.fillStyle = Math.random() > .5 ? '#fff' : '#000'; ctx.fillRect(Math.random() * 1400, Math.random() * 850, 1, 1); }
-  return element.toDataURL('image/jpeg', .9);
-}
-
 function drawGlasses(ctx, x, y, scale = 1) {
   ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
   ctx.lineWidth = 18; ctx.strokeStyle = '#d7e0d9';
@@ -154,6 +107,6 @@ export function playgroundPosterTexture() {
   const glow=ctx.createRadialGradient(350,380,30,350,380,450);glow.addColorStop(0,'#a4d75c');glow.addColorStop(.55,'#38552c');glow.addColorStop(1,'#071009');ctx.fillStyle=glow;ctx.fillRect(0,0,700,850);
   ctx.strokeStyle='#b7c8a8';ctx.lineWidth=5;
   for(let i=0;i<10;i++){const x=150+(i%5)*95;const y=180+Math.floor(i/5)*140;ctx.beginPath();ctx.moveTo(350,700);ctx.quadraticCurveTo(x,y+100,x,y);ctx.stroke();ctx.fillStyle='#aebbaa';ctx.beginPath();ctx.ellipse(x,y,70,35,-.2+i*.1,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(x-50,y);ctx.lineTo(x+50,y);ctx.stroke();}
-  ctx.fillStyle='#eaf1df';ctx.font='18px monospace';ctx.fillText('DESKTODO / BUILD 01',30,40);
+  ctx.fillStyle='#eaf1df';ctx.font='18px monospace';ctx.fillText('PLAYGROUND / BUILD 01—02',30,40);
   return texture(element);
 }

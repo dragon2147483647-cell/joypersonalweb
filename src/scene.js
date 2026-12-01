@@ -115,7 +115,7 @@ export class World {
     this.grid.material.transparent = true;
     this.grid.material.opacity = .24;
     this.scene.add(this.grid);
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 8; i++) {
       const group = new THREE.Group();
       group.position.x = i * SPACING;
       this.scene.add(group);
@@ -124,7 +124,6 @@ export class World {
     }
     this.buildDoor();
     this.buildDirector();
-    this.buildReel();
     this.buildCraft();
     this.buildTaste();
     this.buildWork();
@@ -160,7 +159,7 @@ export class World {
         const basePosition = new THREE.Vector3((random(1)-.5)*18, (random(2)-.5)*11.5, -6+random(3)*11);
         const baseRotation = new THREE.Euler(random(4)*Math.PI, random(5)*Math.PI, random(6)*Math.PI);
         const small = random(10)<.25;
-        const scale = (small ? .12+random(7)*.25 : .28+random(7)*.58)*(sceneIndex===6?.78:1);
+        const scale = (small ? .12+random(7)*.25 : .28+random(7)*.58)*(sceneIndex===5?.78:1);
         const stretch = .65+random(11)*.55;
         dummy.position.copy(basePosition);
         dummy.rotation.copy(baseRotation);
@@ -250,14 +249,8 @@ export class World {
     cylinder(group,[.34,.34],.05,[4.55,.35,0],0xf2ffa0).rotation.z=Math.PI/2;
   }
 
-  buildReel() {
-    const group = this.groups[2];
-    const frame=box(group,[9.2,5.6,.18],[0,0,-2],0x171717);frame.visible=false;
-    paperPlane(group,paperTexture('#f2ffa0','VIDEO'),1.6,2.1,[5.2,3,-.5],[.1,.2,-.12]);
-  }
-
   buildCraft() {
-    const group=this.groups[3];
+    const group=this.groups[2];
     const rug=new THREE.Mesh(new THREE.PlaneGeometry(5.5,1.2,12,2),standard(0xff9eaa,{side:THREE.DoubleSide}));rug.rotation.x=-Math.PI/2;rug.position.set(-.4,-3.75,0);group.add(rug);
     tube(group,[-2.7,-3.6,0],[-2.25,2.1,0],.055,0x222222);tube(group,[-2.25,-3.6,.4],[-2.25,2.1,0],.04,0x222222);tube(group,[-1.8,-3.6,.4],[-2.25,2.1,0],.04,0x222222);
     tube(group,[-2.25,2.1,0],[-1.15,1.65,0],.055,0x222222);
@@ -269,7 +262,7 @@ export class World {
   }
 
   buildTaste() {
-    const group=this.groups[4];
+    const group=this.groups[3];
     const shaker=new THREE.Group();
     const glass=new THREE.Mesh(new THREE.CylinderGeometry(.8,1.02,3.6,40,1,true),new THREE.MeshPhysicalMaterial({color:0xe9efed,transparent:true,opacity:.28,roughness:.08,metalness:.05,side:THREE.DoubleSide,depthWrite:false}));shaker.add(glass);
     cylinder(shaker,[1.05,1.05],.5,[0,-1.85,0],0x252525,40);cylinder(shaker,[.85,.85],.4,[0,1.85,0],0xbcc2c0,40);
@@ -287,7 +280,7 @@ export class World {
   buildWork() {}
 
   buildPlayground() {
-    const group=this.groups[7];
+    const group=this.groups[6];
     paperPlane(group,playgroundPosterTexture(),3.6,4.4,[.9,.4,-1.4]);
     const glasses=new THREE.Group();
     const lensMaterial=new THREE.MeshPhysicalMaterial({color:0xc7f35f,transparent:true,opacity:.62,roughness:.08,metalness:.05,side:THREE.DoubleSide});
@@ -304,7 +297,7 @@ export class World {
 
   buildContact() {
     const group=new THREE.Group();
-    this.groups[8].add(group);
+    this.groups[7].add(group);
     this.contactContent=group;
     const colors=['#71dfbf','#ffab9c','#f5f5f3','#6ee8ff','#f2ffa0'];
     for(let i=0;i<5;i++){const sheet=paperPlane(group,paperTexture(colors[i],'DEAR JOY'),3.4,4,[2.4+(i-2)*.35,(i-2)*.25,i*.12],[0,(i-2)*.08,(i-2)*.18]);if(i===4){for(let line=0;line<8;line++)box(sheet,[2.7,.012,.01],[0,-1.25+line*.34,.02],0xd4d66a,false);}}
@@ -314,7 +307,7 @@ export class World {
   resize() {
     const width=window.innerWidth;const height=window.innerHeight;
     this.renderer.setSize(width,height,false);this.camera.aspect=width/height;this.camera.position.z=width<640?21:width<900?18:16;this.camera.updateProjectionMatrix();
-    if(this.contactContent){const mobile=width<640;this.contactContent.scale.setScalar(mobile ? .65 : 1);this.contactContent.position.set(mobile ? -.8 : 0,mobile ? -2 : 0,0);}
+    if(this.contactContent){const mobile=width<640;this.contactContent.visible=!(mobile&&height<700);this.contactContent.scale.setScalar(mobile ? .65 : 1);this.contactContent.position.set(mobile ? -.8 : 0,mobile ? -2 : 0,0);}
     if(this.fan){const mobile=width<640;this.fan.position.set(mobile?2.15:3.7,mobile?-.7:-.1,-.4);this.fan.scale.setScalar(mobile?.55:.78);}
     this.confetti.forEach(system=>system.batches.forEach(({mesh})=>{mesh.count=width<640?Math.min(12,mesh.userData.fullCount):mesh.userData.fullCount;}));
   }
@@ -384,7 +377,7 @@ export class World {
   }
   updateSalt(delta) {
     if(!this.saltStream)return;
-    if(this.saltVisible&&this.shakeEnergy>.03&&Math.abs(this.current-4)<.75){
+    if(this.saltVisible&&this.shakeEnergy>.03&&Math.abs(this.current-3)<.75){
       this.saltSpawn+=delta*(25+this.shakeEnergy*85);
       while(this.saltSpawn>=1){this.spawnSalt();this.saltSpawn-=1;}
     }else this.saltSpawn=0;
@@ -505,7 +498,7 @@ export class World {
     this.updateSalt(delta);
     this.shakeEnergy*=Math.exp(-delta*2.6);
     if(this.glasses){this.glasses.rotation.y=-.25+this.drag.glasses.x+this.pointer.x*.08;this.glasses.rotation.x=.12+this.drag.glasses.y+Math.sin(time*.5)*.025;}
-    const dark=Math.max(0,1-Math.abs(this.current-4)*1.4);
+    const dark=Math.max(0,1-Math.abs(this.current-3)*1.4);
     this.grid.material.color.setRGB(.72-dark*.48,.72-dark*.48,.70-dark*.48);
     this.grid.material.opacity=.24-dark*.12;
     this.scene.fog.color.setRGB(.96-dark*.85,.96-dark*.85,.95-dark*.84);

@@ -1,14 +1,12 @@
 import { World } from './scene.js';
 import { projects } from './projects.js';
-import { makeFilmStill } from './textures.js';
+import { createWorkLibrary } from './work.js';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const sceneNames = ["JOY'S PLANET", 'AI PRODUCTS', 'VIDEO', 'KEYWORDS', 'TASTE', 'MYSELF', 'WORK', 'PLAYGROUND', 'CONTACT'];
+const sceneNames = ["JOY'S PLANET", 'AI PRODUCTS', 'KEYWORDS', 'TASTE', 'MYSELF', 'WORK', 'PLAYGROUND', 'CONTACT'];
+const lastScene = sceneNames.length - 1;
 const ui = [...document.querySelectorAll('.scene-ui')];
 const progress = document.querySelector('#scene-progress');
-const filmStill = makeFilmStill();
-document.querySelector('#reel-image').src = filmStill;
-document.querySelector('#reel-overlay-image').src = filmStill;
 let world;
 try {
   world = new World(document.querySelector('#world'), reducedMotion);
@@ -18,8 +16,6 @@ try {
 }
 
 let activeScene = 0;
-let activeProject = 0;
-let currentDetail = 0;
 let grainOn = true;
 let soundOn = false;
 let audioContext;
@@ -27,14 +23,14 @@ let audioGain;
 let toastTimer;
 let lastFocused;
 
-const craftSection = document.querySelector('[data-ui="3"]');
+const craftSection = document.querySelector('[data-ui="2"]');
 const craftLabels = document.querySelector('.craft-labels');
 const craftItems = [...document.querySelectorAll('.craft-item')];
 const craftKeepGoing = craftSection.querySelector('.keep-going');
 const craftRotations = [-3, 1, 2, -2, 3];
 
 function updateCraftTransition(sceneFloat) {
-  const linking = sceneFloat >= 3 && sceneFloat < 4.6;
+  const linking = sceneFloat >= 2 && sceneFloat < 3.6;
   craftSection.classList.toggle('is-linked', linking);
   if (!linking) {
     craftItems.forEach(item => {
@@ -45,7 +41,7 @@ function updateCraftTransition(sceneFloat) {
     return;
   }
 
-  const progress = reducedMotion ? Number(sceneFloat >= 4) : clamp(sceneFloat - 3);
+  const progress = reducedMotion ? Number(sceneFloat >= 3) : clamp(sceneFloat - 2);
   const eased = progress * progress * (3 - 2 * progress);
   const mobile = window.innerWidth <= 640;
   const targets = mobile ? [
@@ -54,9 +50,9 @@ function updateCraftTransition(sceneFloat) {
     [.60, .73, -8, -14, 7, 6], [.71, .72, 4, 9, -6, 9], [.80, .71, -3, -14, 5, 3], [.725, .835, 4, 12, -7, 8], [.635, .795, -4, -8, 5, 5],
   ];
   const targetScale = mobile ? .60 : .52;
-  craftSection.style.opacity = sceneFloat <= 4 ? 1 : clamp(1 - (sceneFloat - 4) * 1.75);
+  craftSection.style.opacity = sceneFloat <= 3 ? 1 : clamp(1 - (sceneFloat - 3) * 1.75);
   craftSection.style.transform = 'none';
-  craftKeepGoing.style.opacity = clamp(1 - (sceneFloat - 3) * 4);
+  craftKeepGoing.style.opacity = clamp(1 - (sceneFloat - 2) * 4);
 
   craftItems.forEach((item, index) => {
     const baseX = craftLabels.offsetLeft + item.offsetLeft + item.offsetWidth / 2;
@@ -90,13 +86,14 @@ function clamp(value, min = 0, max = 1) {
 function scrollToScene(index) {
   closeOverlays();
   const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-  window.scrollTo({ top: maxScroll * index / 8, behavior: reducedMotion ? 'instant' : 'smooth' });
+  window.scrollTo({ top: maxScroll * index / lastScene, behavior: reducedMotion ? 'instant' : 'smooth' });
 }
 
 function updateScroll() {
   const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-  const sceneFloat = clamp(window.scrollY / maxScroll) * 8;
+  const sceneFloat = clamp(window.scrollY / maxScroll) * lastScene;
   activeScene = Math.round(sceneFloat);
+  workLibrary.setActive(activeScene === 5);
   world?.setScroll(sceneFloat);
 
   ui.forEach((section, index) => {
@@ -114,8 +111,8 @@ function updateScroll() {
   const doorOpacity = clamp(1 - sceneFloat * 1.65);
   door.style.opacity = doorOpacity;
   door.style.transform = `scale(${1 + sceneFloat * .14})`;
-  const taste = clamp(1 - Math.abs(sceneFloat - 4) * 1.4);
-  const work = clamp(1 - Math.abs(sceneFloat - 6) * 1.35);
+  const taste = clamp(1 - Math.abs(sceneFloat - 3) * 1.4);
+  const work = clamp(1 - Math.abs(sceneFloat - 5) * 1.35);
   document.querySelector('#taste-wash').style.opacity = taste;
   document.querySelector('#work-wash').style.opacity = work * .96;
   document.body.classList.toggle('is-dark', taste > .48);
@@ -123,7 +120,7 @@ function updateScroll() {
   document.querySelector('#scene-number').textContent = `S${activeScene}`;
   document.querySelector('#scene-name').textContent = sceneNames[activeScene];
   [...progress.children].forEach((button, index) => button.classList.toggle('active', index === activeScene));
-  const navScene = { 2: 'video', 5: 'self', 6: 'work', 7: 'play', 8: 'contact' }[activeScene];
+  const navScene = { 2: 'key', 4: 'self', 5: 'work', 6: 'play', 7: 'contact' }[activeScene];
   document.querySelectorAll('[data-nav]').forEach(button => button.classList.toggle('active', button.dataset.nav === navScene));
 }
 
@@ -169,104 +166,7 @@ document.querySelectorAll('.overlay').forEach(overlay => overlay.addEventListene
   if (event.target === overlay) closeOverlay(overlay);
 }));
 
-function openProject(index) {
-  currentDetail = (index + projects.length) % projects.length;
-  const project = projects[currentDetail];
-  document.querySelector('#detail-number').textContent = String(currentDetail + 1).padStart(2, '0');
-  document.querySelector('#detail-image').src = project.image;
-  document.querySelector('#detail-image').alt = `${project.title} project artwork`;
-  document.querySelector('#detail-title').textContent = project.title;
-  document.querySelector('#detail-year').textContent = project.year;
-  document.querySelector('#detail-tagline').textContent = project.tagline;
-  document.querySelector('#detail-description').textContent = project.description;
-  document.querySelector('#detail-tags').innerHTML = project.tags.map(tag => `<span>${tag}</span>`).join('');
-  const overlay = document.querySelector('#project-overlay');
-  if (overlay.hidden) openOverlay(overlay);
-}
-
-function relativeProject(index) {
-  let relative = (index - activeProject + projects.length) % projects.length;
-  if (relative > projects.length / 2) relative -= projects.length;
-  return relative;
-}
-
-function updateWorkCards(dragX = 0) {
-  document.querySelectorAll('.work-card').forEach((card, index) => {
-    const relative = relativeProject(index);
-    const distance = Math.abs(relative);
-    card.style.transform = `translateX(calc(${relative * 112}% + ${dragX}px)) translateZ(${-distance * 150}px) rotateY(${relative * -7}deg) rotateZ(${relative * .7}deg)`;
-    card.style.opacity = distance > 2 ? 0 : String(1 - distance * .18);
-    card.style.zIndex = String(10 - distance);
-    card.style.pointerEvents = distance > 1 ? 'none' : 'auto';
-    card.setAttribute('aria-hidden', distance > 1 ? 'true' : 'false');
-  });
-  const project = projects[activeProject];
-  document.querySelector('#work-current').textContent = `${project.title} · ${project.year}`;
-}
-
-function buildWork() {
-  document.querySelector('#all-work span').textContent = String(projects.length).padStart(2, '0');
-  const carousel = document.querySelector('#work-carousel');
-  projects.forEach((project, index) => {
-    const card = document.createElement('button');
-    card.type = 'button';
-    card.className = 'work-card';
-    card.setAttribute('aria-label', `Open ${project.title}`);
-    card.innerHTML = `<div class="work-visual"><img src="${project.image}" alt="" /></div><h3>${project.title}</h3><span class="card-year">0${index + 1} · ${project.year}</span><p>${project.tagline}</p><div class="tags">${project.tags.map(tag => `<span>${tag}</span>`).join('')}</div>`;
-    card.addEventListener('click', () => { if (!carousel.dataset.dragged) openProject(index); });
-    carousel.append(card);
-  });
-  const grid = document.querySelector('#index-grid');
-  projects.forEach((project, index) => {
-    const card = document.createElement('button');
-    card.type = 'button';
-    card.className = 'index-card';
-    card.innerHTML = `<img src="${project.image}" alt="${project.title} artwork" /><small>0${index + 1} / ${project.year}</small><h3>${project.title}</h3>`;
-    card.addEventListener('click', () => { document.querySelector('#index-overlay').hidden = true; openProject(index); });
-    grid.append(card);
-  });
-  updateWorkCards();
-}
-
-function moveProject(direction) {
-  activeProject = (activeProject + direction + projects.length) % projects.length;
-  updateWorkCards();
-}
-
-buildWork();
-document.querySelector('#work-prev').addEventListener('click', () => moveProject(-1));
-document.querySelector('#work-next').addEventListener('click', () => moveProject(1));
-document.querySelector('#work-open').addEventListener('click', () => openProject(activeProject));
-document.querySelector('#detail-prev').addEventListener('click', () => openProject(currentDetail - 1));
-document.querySelector('#detail-next').addEventListener('click', () => openProject(currentDetail + 1));
-document.querySelector('#all-work').addEventListener('click', () => openOverlay(document.querySelector('#index-overlay')));
-
-const workCarousel = document.querySelector('#work-carousel');
-let workPointer;
-workCarousel.addEventListener('pointerdown', event => {
-  workPointer = { id: event.pointerId, x: event.clientX, y: event.clientY, lastX: event.clientX };
-  workCarousel.setPointerCapture(event.pointerId);
-  workCarousel.classList.add('dragging');
-  delete workCarousel.dataset.dragged;
-});
-workCarousel.addEventListener('pointermove', event => {
-  if (!workPointer) return;
-  const total = event.clientX - workPointer.x;
-  if (Math.abs(total) > 8) workCarousel.dataset.dragged = 'true';
-  workPointer.lastX = event.clientX;
-  updateWorkCards(total * .45);
-});
-function finishWorkDrag(event) {
-  if (!workPointer) return;
-  const distance = event.clientX - workPointer.x;
-  if (Math.abs(distance) > 65) moveProject(distance > 0 ? -1 : 1);
-  updateWorkCards();
-  workCarousel.classList.remove('dragging');
-  workPointer = null;
-  setTimeout(() => delete workCarousel.dataset.dragged, 0);
-}
-workCarousel.addEventListener('pointerup', finishWorkDrag);
-workCarousel.addEventListener('pointercancel', finishWorkDrag);
+const workLibrary = createWorkLibrary({ projects, reducedMotion, openOverlay, showToast });
 
 const myselfMoments = [
   { label: 'HELLO, JOY', aspect: .75, alt: 'Joy standing under golden ginkgo trees with her arms open', story: "Hi, I'm Joy — an ENFP made of bright colors and curious ideas." },
@@ -384,23 +284,21 @@ myselfCarousel.addEventListener('keydown', event => {
 window.addEventListener('resize', () => updateMyself());
 updateMyself();
 
-function openReel() { openOverlay(document.querySelector('#reel-overlay')); }
-document.querySelector('#play-reel').addEventListener('click', openReel);
 document.querySelector('#desktodo-guide').addEventListener('click', () => window.open('https://github.com/dragon2147483647-cell/desk-todo/blob/main/%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E.md', '_blank', 'noopener,noreferrer'));
 document.querySelector('#desktodo-github').addEventListener('click', () => window.open('https://github.com/dragon2147483647-cell/desk-todo', '_blank', 'noopener,noreferrer'));
 
 const canvas = document.querySelector('#world');
 let objectPointer;
 canvas.addEventListener('pointerdown', event => {
-  if (![4, 7].includes(activeScene)) return;
+  if (![3, 6].includes(activeScene)) return;
   objectPointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
-  if (activeScene === 4) world?.nudgeSalt();
+  if (activeScene === 3) world?.nudgeSalt();
   canvas.setPointerCapture(event.pointerId);
   canvas.style.cursor = 'grabbing';
 });
 canvas.addEventListener('pointermove', event => {
   if (!objectPointer) return;
-  const name = activeScene === 4 ? 'salt' : 'glasses';
+  const name = activeScene === 3 ? 'salt' : 'glasses';
   world?.rotateObject(name, (event.clientX - objectPointer.x) * .006, (event.clientY - objectPointer.y) * .004);
   objectPointer.x = event.clientX;
   objectPointer.y = event.clientY;
@@ -552,11 +450,11 @@ function movePaperPointer(event) {
   glassDoor.move(event);
 }
 window.addEventListener('pointermove', event => {
-  if (objectPointer || workPointer) return;
+  if (objectPointer || workLibrary.dragging) return;
   movePaperPointer(event);
 }, { passive: true });
 window.addEventListener('pointerdown', event => {
-  if (event.button !== 0 || objectPointer || workPointer || event.target.closest('button, a, input, textarea, select, .overlay')) return;
+  if (event.button !== 0 || objectPointer || workLibrary.dragging || event.target.closest('button, a, input, textarea, select, .overlay')) return;
   movePaperPointer(event);
   glassDoor.flip(event);
   world?.addGust();
@@ -618,8 +516,6 @@ document.querySelector('#copy-email').addEventListener('click', async () => {
   catch { showToast(email); }
 });
 document.querySelector('#github-action').addEventListener('click', () => window.open('https://github.com/dragon2147483647-cell', '_blank', 'noopener,noreferrer'));
-document.querySelector('#resume-action').addEventListener('click', () => showToast('RESUME LINK COMING SOON'));
-document.querySelector('#write-now').addEventListener('click', () => showToast('EMAIL COMING SOON · FIND ME ON GITHUB'));
 
 window.addEventListener('keydown', event => {
   const visibleOverlays = [...document.querySelectorAll('.overlay')].filter(overlay => !overlay.hidden);
@@ -627,13 +523,19 @@ window.addEventListener('keydown', event => {
     closeOverlay(visibleOverlays.at(-1));
     return;
   }
-  if (visibleOverlays.length) return;
-  if (event.key === 'ArrowDown' || event.key === 'PageDown') { event.preventDefault(); scrollToScene(Math.min(8, activeScene + 1)); }
+  if (visibleOverlays.length) {
+    if (visibleOverlays.at(-1).id === 'project-overlay' && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) {
+      event.preventDefault();
+      workLibrary.moveFocus(event.key === 'ArrowRight' ? 1 : -1);
+    }
+    return;
+  }
+  if (event.key === 'ArrowDown' || event.key === 'PageDown') { event.preventDefault(); scrollToScene(Math.min(lastScene, activeScene + 1)); }
   if (event.key === 'ArrowUp' || event.key === 'PageUp') { event.preventDefault(); scrollToScene(Math.max(0, activeScene - 1)); }
-  if (event.key === 'ArrowRight' && activeScene === 5) { event.preventDefault(); goToMyself(activeMyself + 1); }
-  if (event.key === 'ArrowLeft' && activeScene === 5) { event.preventDefault(); goToMyself(activeMyself - 1); }
-  if (event.key === 'ArrowRight' && activeScene === 6) moveProject(1);
-  if (event.key === 'ArrowLeft' && activeScene === 6) moveProject(-1);
+  if (event.key === 'ArrowRight' && activeScene === 4) { event.preventDefault(); goToMyself(activeMyself + 1); }
+  if (event.key === 'ArrowLeft' && activeScene === 4) { event.preventDefault(); goToMyself(activeMyself - 1); }
+  if (event.key === 'ArrowRight' && activeScene === 5) { event.preventDefault(); workLibrary.move(1); }
+  if (event.key === 'ArrowLeft' && activeScene === 5) { event.preventDefault(); workLibrary.move(-1); }
 });
 
 updateScroll();
